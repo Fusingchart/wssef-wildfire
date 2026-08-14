@@ -11,7 +11,7 @@ then building a WA-specialized model and the WA fire spread dataset it needs.
 - [x] Static channels 12-14: LANDFIRE LF2024 FBFM40 + CC (native EPSG:5070),
       WRC housing density -- all via public ArcGIS exportImage, resampled
       server-side onto the 5 km WA grid
-- [ ] Channel 15 population: LandScan needs an ORNL account (only hard gate)
+- [x] Channel 15 population: LandScan Global 2024 (all 16 channels now real)
 - [x] VIIRS ground truth via CMR + LAADS (Earthdata bearer token;
       FIRMS MAP_KEY not needed -- VNP14IMG granules work directly)
 - [ ] Valid evaluation under fixed contract (exact/tolerated/union matching)
@@ -105,3 +105,32 @@ here too: union F1 is ~10x exact F1 for the same predictions.
 ### What this changes
 The bar is not "beat WILDFIRE-FM" -- persistence already does that by ~100x.
 The real target is **beat persistence**, which is the honest baseline.
+
+
+## Population aggregation: an underspecified part of the contract
+
+LandScan is persons-per-cell -- an *extensive* quantity. Going from 30 arc-second
+to 5 km cells, summing conserves population; sampling does not. The released
+`input_channels.json` specifies nearest-neighbour for the HRRR reprojection and
+says **nothing** about the statics. The three plausible choices differ by ~42x
+in total population.
+
+This is not cosmetic. Between `nearest` and `sum`:
+max |dP| = 0.94, mean |dP| = 0.20, and Spearman rank correlation of the
+prediction fields is only **0.53** -- half the spatial structure changes.
+
+| pop variant | AUROC | PR-AUC | p@fire cells | F1 exact | F1 union |
+|---|---|---|---|---|---|
+| nearest | 0.589 | 0.00071 | 0.290 | 0.0012 | 0.0134 |
+| average | 0.585 | 0.00071 | 0.293 | 0.0012 | 0.0144 |
+| **sum** | **0.692** | **0.00117** | **0.569** | **0.0026** | **0.0183** |
+| **PERSISTENCE** | - | - | - | **0.1667** | **0.5333** |
+
+`sum` wins on every metric and is the physically correct aggregation for a
+count -- two independent arguments agreeing. Adopting it, but the empirical half
+rests on n=1 and should be reconfirmed on the full season. Worth emailing the
+authors to settle directly.
+
+**The headline survives the fix.** With all 16 channels real and the best
+aggregation chosen, persistence still beats the model 64x on exact matching and
+29x on union. "You built the input wrong" is now ruled out as an explanation.
