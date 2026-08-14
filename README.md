@@ -9,8 +9,25 @@ then building a WA-specialized model and the WA fire spread dataset it needs.
 - [x] Real HRRR fetched by byte-range, regridded to 5 km EPSG:5070 over WA
 - [x] End-to-end inference runs
 - [ ] Static channels 12-15 (LANDFIRE FBFM40/CC, WRC housing, LandScan pop)
-- [ ] FIRMS ground truth
+      LandScan needs an ORNL account -- only hard-gated item found so far
+- [ ] FIRMS ground truth (needs Earthdata MAP_KEY)
 - [ ] Valid evaluation under fixed contract (exact/tolerated/union matching)
+
+## Early diagnostics (19 Jul 2025, statics zeroed -- NOT a valid evaluation)
+- Regridded HRRR inputs are smooth (roughness 0.13-0.34); the blocky structure
+  in the prediction map is **not** a regridding artifact
+- With statics zeroed the model puts its highest fire probability over the
+  Pacific and the wet west side, and reads the dry east side uniformly low
+- At the actual Burdoin Fire cell: p=0.256, only the 74th percentile of the
+  WA grid -- the model ranks the real fire below a quarter of the state
+- Static sensitivity (confounded, needs one-at-a-time ablation):
+  fuel+canopy set to grass  -> mean |dP| = 0.006
+  fuel+canopy set to timber -> mean |dP| = 0.015
+  housing/population raised -> mean |dP| = 0.262
+  Suggests the model is nearly insensitive to the fuel-model channel and is
+  driven mostly by weather and human-exposure layers. If this survives a clean
+  ablation with real statics, it is directly on-thesis: a model that barely
+  uses fuel type cannot represent annual-grass cure state.
 
 ## Reference facts
 - Released checkpoints are **California regional weights** (authors' own
