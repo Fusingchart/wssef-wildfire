@@ -12,7 +12,8 @@ then building a WA-specialized model and the WA fire spread dataset it needs.
       WRC housing density -- all via public ArcGIS exportImage, resampled
       server-side onto the 5 km WA grid
 - [ ] Channel 15 population: LandScan needs an ORNL account (only hard gate)
-- [ ] FIRMS ground truth (needs Earthdata MAP_KEY)
+- [x] VIIRS ground truth via CMR + LAADS (Earthdata bearer token;
+      FIRMS MAP_KEY not needed -- VNP14IMG granules work directly)
 - [ ] Valid evaluation under fixed contract (exact/tolerated/union matching)
 
 ## Early diagnostics (19 Jul 2025, statics zeroed -- NOT a valid evaluation)
@@ -71,3 +72,36 @@ sources, flares, and agricultural burning, which cluster in developed areas.
 If the occupancy target was built from unfiltered FIRMS, the model may have
 learned to predict thermal anomalies rather than wildfire. This is testable
 and would explain the urban weighting.
+
+
+## First real evaluation (n=1 -- 19 Jul 2025 18z +12 h)
+
+Single timestep, 7 observed fire cells. **Not a result yet.**
+
+| | exact | tolerated | union |
+|---|---|---|---|
+| WILDFIRE-FM p>=0.1 | 0.0014 | 0.0017 | 0.0151 |
+| WILDFIRE-FM p>=0.5 | 0.0000 | 0.0000 | 0.0000 |
+| **Persistence** | **0.1667** | **0.2222** | **0.5333** |
+
+At p>=0.5 the model flagged 1,366 cells and caught **zero** of the 7 that
+burned (TP=0, FP=1366, FN=7; frequency bias 195x). Mean p at cells that
+burned (0.2169) is indistinguishable from non-fire land (0.2138). PR-AUC
+0.00083 vs 0.00052 random -- 1.59x lift. AUROC 0.655, well below the 0.88
+reported on the California validation set.
+
+Note the matching-rule sensitivity the source paper warns about is visible
+here too: union F1 is ~10x exact F1 for the same predictions.
+
+### Caveats
+- n=1. One day, one fire, seven cells.
+- Channel 15 (LandScan population) still zero.
+- The target window caught a single night-overpass granule.
+- **Persistence is flattered here**: the 18z+/-3h window pulled a 20:48Z
+  granule, i.e. slightly *after* the nominal issue time. A strict causal
+  version must use only granules at or before issue. Even so, the model
+  scored TP=0, so the ordering is not in doubt.
+
+### What this changes
+The bar is not "beat WILDFIRE-FM" -- persistence already does that by ~100x.
+The real target is **beat persistence**, which is the honest baseline.

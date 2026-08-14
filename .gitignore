@@ -3,3 +3,6 @@ data/*.pt
 data/*.grib2
 data/*.idx
 __pycache__/
+
+.secrets/
+*.token
