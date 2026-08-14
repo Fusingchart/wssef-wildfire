@@ -1,0 +1,5 @@
+.venv/
+data/*.pt
+data/*.grib2
+data/*.idx
+__pycache__/

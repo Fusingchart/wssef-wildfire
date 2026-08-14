@@ -1,0 +1,20 @@
+{
+  "released_checkpoint_scope": {
+    "region": "California",
+    "crs": "EPSG:5070",
+    "resolution_m": 5000,
+    "target_lead_hours": 12,
+    "status": "released checkpoints are California regional weights"
+  },
+  "nationwide_status": {
+    "conus_checkpoint_released": false,
+    "conus_training_recipe_released": true,
+    "conus_cache_config": "training/configs/stage1_cache_conus_hrrr_us_5km_l12_template.json",
+    "conus_train_config": "training/configs/train_firewx_fm_conus_seed7_template.json"
+  },
+  "notes": [
+    "The current model weights should not be described as nationwide-trained.",
+    "The same input channel contract can be used for CONUS retraining after preparing local provider data.",
+    "Raw provider data are not redistributed in this repository."
+  ]
+}

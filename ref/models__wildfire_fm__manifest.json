@@ -1,0 +1,19 @@
+{
+  "launched_at": "2026-05-04T00:17:48",
+  "purpose": "Reference-only repair for Table 2: train and evaluate true seeded reference checkpoints.",
+  "policy": "Only Reference is rerun; existing normal backbone rows are not touched.",
+  "job_id": "31779899",
+  "seeds": [
+    1,
+    7,
+    42,
+    99,
+    123
+  ],
+  "run_base": "<local path omitted>",
+  "train_root": "<local path omitted>",
+  "output_root": "<local path omitted>",
+  "base_config": "<local path omitted>",
+  "trainer": "<local path omitted>",
+  "evaluator": "<local path omitted>"
+}

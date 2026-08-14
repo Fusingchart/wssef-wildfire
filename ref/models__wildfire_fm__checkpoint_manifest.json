@@ -1,0 +1,36 @@
+{
+  "model": "WildFIRE-FM",
+  "weights": "uploaded to the Hugging Face Hub under the filenames listed below",
+  "checkpoints": [
+    {
+      "seed": 123,
+      "filename": "models/wildfire_fm/checkpoints/seed_123/best_firms_prauc.pt",
+      "sha256": "4629a54134efb0e6fe5dabc177630923e4f4b5520ceff5076a36c03ae45cfbab",
+      "bytes": 31092197
+    },
+    {
+      "seed": 1,
+      "filename": "models/wildfire_fm/checkpoints/seed_1/best_firms_prauc.pt",
+      "sha256": "4a8f7e500bbdf222b33e2bc056d7e6202b526745c75dca26abc478bee9b2d84f",
+      "bytes": 31092197
+    },
+    {
+      "seed": 42,
+      "filename": "models/wildfire_fm/checkpoints/seed_42/best_firms_prauc.pt",
+      "sha256": "2ba80ddfdcf173a425eafc1d40dfd06088ac6f3e588e9adb866660df84694346",
+      "bytes": 31092197
+    },
+    {
+      "seed": 7,
+      "filename": "models/wildfire_fm/checkpoints/seed_7/best_firms_prauc.pt",
+      "sha256": "6a07d34302f63937e8e74c43c651cf3859b74bc95a5b68e37ffb2f37739a0b30",
+      "bytes": 31092197
+    },
+    {
+      "seed": 99,
+      "filename": "models/wildfire_fm/checkpoints/seed_99/best_firms_prauc.pt",
+      "sha256": "d5ce9d77c84167a7e24e3953c1f939fa7f621ceb905ac4d33e27eae523c0f5f8",
+      "bytes": 31092197
+    }
+  ]
+}
