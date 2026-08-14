@@ -8,8 +8,10 @@ then building a WA-specialized model and the WA fire spread dataset it needs.
 - [x] Architecture loads strict=True, runs on MPS
 - [x] Real HRRR fetched by byte-range, regridded to 5 km EPSG:5070 over WA
 - [x] End-to-end inference runs
-- [ ] Static channels 12-15 (LANDFIRE FBFM40/CC, WRC housing, LandScan pop)
-      LandScan needs an ORNL account -- only hard-gated item found so far
+- [x] Static channels 12-14: LANDFIRE LF2024 FBFM40 + CC (native EPSG:5070),
+      WRC housing density -- all via public ArcGIS exportImage, resampled
+      server-side onto the 5 km WA grid
+- [ ] Channel 15 population: LandScan needs an ORNL account (only hard gate)
 - [ ] FIRMS ground truth (needs Earthdata MAP_KEY)
 - [ ] Valid evaluation under fixed contract (exact/tolerated/union matching)
 
@@ -41,3 +43,31 @@ then building a WA-specialized model and the WA fire spread dataset it needs.
 - `src/build_wa_input.py` — HRRR fetch + regrid to model contract
 - `src/run_inference.py`  — load checkpoint, predict, map
 - `ref/` — upstream metadata and model code from HuggingFace
+
+
+## Preliminary signal (19 Jul 2025, 15/16 channels real)
+
+Single timestep, no FIRMS ground truth yet -- suggestive, not a result.
+
+| quantity | value |
+|---|---|
+| mean p, non-burnable fuel (FBFM 91-99) | 0.256 |
+| mean p, burnable fuel (FBFM >=101) | 0.203 |
+| mean p, Puget Sound urban corridor | 0.625 |
+| mean p, eastern WA (lon > -120) | 0.152 |
+| Puget / eastern WA ratio | **4.12x** |
+| Burdoin Fire cell (11,248 ac, actively burning) | 0.294 (83rd pctile) |
+
+Spearman correlations with the prediction (land cells, n=13,443):
+housing_density +0.231, canopy_cover -0.295, t2m +0.337,
+dewpoint depression +0.284, **wind speed +0.033**.
+
+Two things stand out. The model assigns *more* fire probability to
+non-burnable fuel than to burnable fuel. And it is essentially blind to wind
+speed. It does respond sensibly to temperature and dryness.
+
+**Hypothesis to test:** FIRMS active-fire detections include industrial heat
+sources, flares, and agricultural burning, which cluster in developed areas.
+If the occupancy target was built from unfiltered FIRMS, the model may have
+learned to predict thermal anomalies rather than wildfire. This is testable
+and would explain the urban weighting.
