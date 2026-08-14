@@ -9,3 +9,113 @@
 [  9/122] 2025-06-09  granules=  7  detections=    17  running total=132
 [ 10/122] 2025-06-10  granules=  6  detections=    18  running total=150
 [ 11/122] 2025-06-11  granules=  5  detections=    27  running total=177
+[ 12/122] 2025-06-12  granules=  6  detections=   129  running total=306
+[ 13/122] 2025-06-13  granules=  5  detections=    21  running total=327
+[ 14/122] 2025-06-14  granules=  5  detections=    19  running total=346
+[ 15/122] 2025-06-15  granules=  6  detections=    35  running total=381
+[ 16/122] 2025-06-16  granules=  4  detections=    25  running total=406
+[ 17/122] 2025-06-17  granules=  6  detections=    85  running total=491
+[ 18/122] 2025-06-18  granules=  5  detections=    37  running total=528
+[ 19/122] 2025-06-19  granules=  5  detections=    68  running total=596
+[ 20/122] 2025-06-20  granules=  7  detections=    25  running total=621
+[ 21/122] 2025-06-21  granules=  6  detections=     1  running total=622
+[ 22/122] 2025-06-22  granules=  5  detections=     5  running total=627
+[ 23/122] 2025-06-23  granules=  5  detections=    58  running total=685
+[ 24/122] 2025-06-24  granules=  5  detections=    34  running total=719
+[ 25/122] 2025-06-25  granules=  7  detections=    15  running total=734
+[ 26/122] 2025-06-26  granules=  6  detections=    29  running total=763
+[ 27/122] 2025-06-27  granules=  5  detections=     8  running total=771
+[ 28/122] 2025-06-28  granules=  6  detections=    11  running total=782
+[ 29/122] 2025-06-29  granules=  5  detections=    13  running total=795
+[ 30/122] 2025-06-30  granules=  5  detections=    23  running total=818
+[ 31/122] 2025-07-01  granules=  6  detections=    39  running total=857
+[ 32/122] 2025-07-02  granules=  5  detections=    85  running total=942
+[ 33/122] 2025-07-03  granules=  6  detections=   115  running total=1,057
+[ 34/122] 2025-07-04  granules=  4  detections=    40  running total=1,097
+[ 35/122] 2025-07-05  granules=  0  detections=     0  running total=1,097
+[ 36/122] 2025-07-06  granules=  0  detections=     0  running total=1,097
+[ 37/122] 2025-07-07  granules=  0  detections=     0  running total=1,097
+[ 38/122] 2025-07-08  granules=  5  detections=   129  running total=1,226
+[ 39/122] 2025-07-09  granules=  6  detections=   162  running total=1,388
+[ 40/122] 2025-07-10  granules=  5  detections=   122  running total=1,510
+[ 41/122] 2025-07-11  granules=  7  detections=   105  running total=1,615
+[ 42/122] 2025-07-12  granules=  6  detections=    48  running total=1,663
+[ 43/122] 2025-07-13  granules=  4  detections=    65  running total=1,728
+[ 44/122] 2025-07-14  granules=  6  detections=    75  running total=1,803
+[ 45/122] 2025-07-15  granules=  5  detections=    51  running total=1,854
+[ 46/122] 2025-07-16  granules=  5  detections=    70  running total=1,924
+[ 47/122] 2025-07-17  granules=  6  detections=    59  running total=1,983
+[ 51/122] 2025-07-21  granules=  5  detections=    29  running total=2,012
+[ 52/122] 2025-07-22  granules=  7  detections=    20  running total=2,032
+[ 53/122] 2025-07-23  granules=  6  detections=    39  running total=2,071
+[ 54/122] 2025-07-24  granules=  5  detections=    64  running total=2,135
+[ 55/122] 2025-07-25  granules=  5  detections=     6  running total=2,141
+[ 56/122] 2025-07-26  granules=  5  detections=    14  running total=2,155
+[ 57/122] 2025-07-27  granules=  7  detections=    15  running total=2,170
+[ 58/122] 2025-07-28  granules=  6  detections=    76  running total=2,246
+[ 59/122] 2025-07-29  granules=  4  detections=    79  running total=2,325
+[ 60/122] 2025-07-30  granules=  6  detections=   137  running total=2,462
+[ 61/122] 2025-07-31  granules=  5  detections=    22  running total=2,484
+[ 62/122] 2025-08-01  granules=  5  detections=    98  running total=2,582
+[ 63/122] 2025-08-02  granules=  6  detections=    87  running total=2,669
+[ 64/122] 2025-08-03  granules=  5  detections=   109  running total=2,778
+[ 65/122] 2025-08-04  granules=  5  detections=    91  running total=2,869
+[ 66/122] 2025-08-05  granules=  5  detections=    66  running total=2,935
+[ 67/122] 2025-08-06  granules=  5  detections=    16  running total=2,951
+[ 68/122] 2025-08-07  granules=  7  detections=     2  running total=2,953
+[ 69/122] 2025-08-08  granules=  6  detections=    25  running total=2,978
+[ 70/122] 2025-08-09  granules=  5  detections=    14  running total=2,992
+[ 71/122] 2025-08-10  granules=  5  detections=    30  running total=3,022
+[ 72/122] 2025-08-11  granules=  5  detections=    65  running total=3,087
+[ 73/122] 2025-08-12  granules=  7  detections=   109  running total=3,196
+[ 74/122] 2025-08-13  granules=  6  detections=   266  running total=3,462
+[ 75/122] 2025-08-14  granules=  5  detections=   238  running total=3,700
+[ 76/122] 2025-08-15  granules=  6  detections=    66  running total=3,766
+[ 77/122] 2025-08-16  granules=  5  detections=     3  running total=3,769
+[ 78/122] 2025-08-17  granules=  5  detections=     5  running total=3,774
+[ 79/122] 2025-08-18  granules=  6  detections=    29  running total=3,803
+[ 80/122] 2025-08-19  granules=  5  detections=    32  running total=3,835
+[ 81/122] 2025-08-20  granules=  6  detections=    35  running total=3,870
+[ 82/122] 2025-08-21  granules=  5  detections=    28  running total=3,898
+[ 83/122] 2025-08-22  granules=  5  detections=    25  running total=3,923
+[ 84/122] 2025-08-23  granules=  7  detections=    19  running total=3,942
+[ 85/122] 2025-08-24  granules=  6  detections=    29  running total=3,971
+[ 86/122] 2025-08-25  granules=  4  detections=    29  running total=4,000
+[ 87/122] 2025-08-26  granules=  5  detections=    18  running total=4,018
+[ 88/122] 2025-08-27  granules=  5  detections=    12  running total=4,030
+[ 89/122] 2025-08-28  granules=  6  detections=    16  running total=4,046
+[ 90/122] 2025-08-29  granules=  6  detections=    80  running total=4,126
+[ 91/122] 2025-08-30  granules=  6  detections=    54  running total=4,180
+[ 92/122] 2025-08-31  granules=  6  detections=   259  running total=4,439
+[ 93/122] 2025-09-01  granules=  5  detections=   334  running total=4,773
+[ 94/122] 2025-09-02  granules=  5  detections=   642  running total=5,415
+[ 95/122] 2025-09-03  granules=  6  detections=  1113  running total=6,528
+[ 96/122] 2025-09-04  granules=  6  detections=  1609  running total=8,137
+[ 97/122] 2025-09-05  granules=  6  detections=  1158  running total=9,295
+[ 98/122] 2025-09-06  granules=  5  detections=   677  running total=9,972
+[ 99/122] 2025-09-07  granules=  5  detections=   440  running total=10,412
+[100/122] 2025-09-08  granules=  6  detections=   696  running total=11,108
+[101/122] 2025-09-09  granules=  6  detections=   351  running total=11,459
+[102/122] 2025-09-10  granules=  6  detections=   495  running total=11,954
+[103/122] 2025-09-11  granules=  5  detections=   455  running total=12,409
+[104/122] 2025-09-12  granules=  5  detections=   396  running total=12,805
+[105/122] 2025-09-13  granules=  6  detections=   375  running total=13,180
+[106/122] 2025-09-14  granules=  6  detections=   114  running total=13,294
+[107/122] 2025-09-15  granules=  6  detections=   104  running total=13,398
+[108/122] 2025-09-16  granules=  5  detections=   300  running total=13,698
+[109/122] 2025-09-17  granules=  5  detections=   705  running total=14,403
+[110/122] 2025-09-18  granules=  5  detections=   570  running total=14,973
+[111/122] 2025-09-19  granules=  4  detections=   501  running total=15,474
+[112/122] 2025-09-20  granules=  6  detections=   667  running total=16,141
+[113/122] 2025-09-21  granules=  7  detections=   191  running total=16,332
+[114/122] 2025-09-22  granules=  5  detections=   475  running total=16,807
+[115/122] 2025-09-23  granules=  5  detections=   436  running total=17,243
+[116/122] 2025-09-24  granules=  6  detections=   609  running total=17,852
+[117/122] 2025-09-25  granules=  6  detections=  1107  running total=18,959
+[118/122] 2025-09-26  granules=  6  detections=  1001  running total=19,960
+[119/122] 2025-09-27  granules=  5  detections=   116  running total=20,076
+[120/122] 2025-09-28  granules=  5  detections=   562  running total=20,638
+[121/122] 2025-09-29  granules=  6  detections=    21  running total=20,659
+[122/122] 2025-09-30  granules=  4  detections=   196  running total=20,855
+
+done. cached 122 days.

@@ -34,6 +34,8 @@ FIELDS = ["issue", "n_obs", "n_persist", "mean_p", "p_fire", "p_land", "auroc",
 
 
 def load_detections() -> tuple[np.ndarray, ...]:
+    from anomaly_filter import find_persistent, mask_for
+
     lat, lon, conf, t = [], [], [], []
     for f in sorted(glob.glob("data/viirs_cache/*.npz")):
         d = np.load(f)
@@ -44,8 +46,16 @@ def load_detections() -> tuple[np.ndarray, ...]:
         raise SystemExit("no cached detections")
     lat, lon = np.concatenate(lat), np.concatenate(lon)
     conf, t = np.concatenate(conf), np.concatenate(t)
+
     keep = conf != 0 if conf.max() <= 2 else conf >= 7
-    return lat[keep], lon[keep], t[keep]
+    lat, lon, t = lat[keep], lon[keep], t[keep]
+
+    # drop persistent industrial thermal anomalies (refineries, mills, flares)
+    persistent = find_persistent(lat, lon, t, verbose=False)
+    bad = mask_for(lat, lon, persistent)
+    print(f"persistent-anomaly filter: {len(persistent)} cells, "
+          f"{bad.sum():,} detections removed ({100*bad.mean():.2f}%)")
+    return lat[~bad], lon[~bad], t[~bad]
 
 
 def rasterise(lat, lon, xc, yc, fwd) -> np.ndarray:
@@ -105,6 +115,7 @@ def main(start="2025-06-01", end="2025-09-30") -> None:
 
     global _TLON, _TLAT
     os.makedirs("data/hrrr_tmp", exist_ok=True)
+    os.makedirs("data/preds", exist_ok=True)
     xc, yc, _TLON, _TLAT = build_target_grid()
     fwd = Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True)
 
@@ -156,6 +167,11 @@ def main(start="2025-06-01", end="2025-09-30") -> None:
 
         with torch.no_grad():
             p = torch.sigmoid(model(torch.from_numpy(ch).unsqueeze(0).to(dev)))[0, 0].cpu().numpy()
+
+        # cache prediction + target so re-scoring under a different protocol is
+        # free and does not require re-fetching HRRR
+        np.savez_compressed(f"data/preds/{key}.npz", prob=p.astype(np.float32),
+                            obs=obs.astype(np.uint8), pers=pers.astype(np.uint8))
 
         y, s = obs[land].ravel(), p[land].ravel()
         try:
