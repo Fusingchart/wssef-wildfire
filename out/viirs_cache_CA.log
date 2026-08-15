@@ -8,3 +8,27 @@ region bbox: (-124.5, 32.5, -114.0, 42.1)  cache: data/viirs_cache_CA
 [  7/31] 2024-10-07  granules=  6  detections=   187  running total=876
 [  8/31] 2024-10-08  granules=  6  detections=   194  running total=1,070
 [  9/31] 2024-10-09  granules=  5  detections=   183  running total=1,253
+[ 10/31] 2024-10-10  granules=  6  detections=   205  running total=1,458
+[ 11/31] 2024-10-11  granules=  6  detections=   168  running total=1,626
+[ 12/31] 2024-10-12  granules=  6  detections=   126  running total=1,752
+[ 13/31] 2024-10-13  granules=  5  detections=   171  running total=1,923
+[ 14/31] 2024-10-14  granules=  6  detections=   184  running total=2,107
+[ 15/31] 2024-10-15  granules=  5  detections=   165  running total=2,272
+[ 16/31] 2024-10-16  granules=  6  detections=   117  running total=2,389
+[ 17/31] 2024-10-17  granules=  6  detections=    32  running total=2,421
+[ 18/31] 2024-10-18  granules=  6  detections=    72  running total=2,493
+[ 19/31] 2024-10-19  granules=  6  detections=   145  running total=2,638
+[ 20/31] 2024-10-20  granules=  5  detections=   121  running total=2,759
+[ 21/31] 2024-10-21  granules=  6  detections=   163  running total=2,922
+[ 22/31] 2024-10-22  granules=  6  detections=   149  running total=3,071
+[ 23/31] 2024-10-23  granules=  6  detections=   127  running total=3,198
+[ 24/31] 2024-10-24  granules=  6  detections=   152  running total=3,350
+[ 25/31] 2024-10-25  granules=  6  detections=   141  running total=3,491
+[ 26/31] 2024-10-26  granules=  6  detections=   120  running total=3,611
+[ 27/31] 2024-10-27  granules=  6  detections=    28  running total=3,639
+[ 28/31] 2024-10-28  granules=  6  detections=    64  running total=3,703
+[ 29/31] 2024-10-29  granules=  5  detections=   100  running total=3,803
+[ 30/31] 2024-10-30  granules=  6  detections=    91  running total=3,894
+[ 31/31] 2024-10-31  granules=  5  detections=   174  running total=4,068
+
+done. cached 31 days.
