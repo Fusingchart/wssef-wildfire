@@ -20,13 +20,25 @@ import numpy as np
 import torch
 
 sys.path.insert(0, "src")
-from build_wa_input import HRRR_VARS, build_target_grid, fetch_hrrr_messages  # noqa: E402
+from build_wa_input import HRRR_VARS, fetch_hrrr_messages  # noqa: E402
+from region import build_grid  # noqa: E402
 from evaluate import score  # noqa: E402
 from run_inference import load_model  # noqa: E402
 
 LEAD_H = 12
 TARGET_W_H = 3.0
 PERSIST_LOOKBACK_H = 12.0   # strictly at or before issue time
+REGION = "WA"
+
+def region_paths(region):
+    """Cache/results paths. WA keeps its original locations."""
+    cache = "data/viirs_cache" if region == "WA" else f"data/viirs_cache_{region}"
+    res = "out/season_results.csv" if region == "WA" else f"out/season_results_{region}.csv"
+    preds = "data/preds" if region == "WA" else f"data/preds_{region}"
+    statics = ("out/wa_input_full_sum_20250719_18z.npz" if region == "WA"
+               else f"out/{region}_statics.npz")
+    return cache, res, preds, statics
+
 RESULTS = "out/season_results.csv"
 FIELDS = ["issue", "n_obs", "n_persist", "mean_p", "p_fire", "p_land", "auroc",
           "ap", "base_rate", "m_f1_exact", "m_f1_tol", "m_f1_union",
@@ -37,7 +49,7 @@ def load_detections() -> tuple[np.ndarray, ...]:
     from anomaly_filter import find_persistent, mask_for
 
     lat, lon, conf, t = [], [], [], []
-    for f in sorted(glob.glob("data/viirs_cache/*.npz")):
+    for f in sorted(glob.glob(f"{region_paths(REGION)[0]}/*.npz")):
         d = np.load(f)
         if len(d["lat"]):
             lat.append(d["lat"]); lon.append(d["lon"])
@@ -109,17 +121,20 @@ _NN = None
 _TLON = _TLAT = None
 
 
-def main(start="2025-06-01", end="2025-09-30") -> None:
+def main(start="2025-06-01", end="2025-09-30", region="WA") -> None:
     from pyproj import Transformer
     from sklearn.metrics import average_precision_score, roc_auc_score
 
-    global _TLON, _TLAT
+    global _TLON, _TLAT, REGION, RESULTS
+    REGION = region
+    cache_dir, RESULTS, preds_dir, statics_path = region_paths(region)
     os.makedirs("data/hrrr_tmp", exist_ok=True)
-    os.makedirs("data/preds", exist_ok=True)
-    xc, yc, _TLON, _TLAT = build_target_grid()
+    os.makedirs(preds_dir, exist_ok=True)
+    xc, yc, _TLON, _TLAT = build_grid(region)
+    print(f"region {region}: grid {len(yc)} x {len(xc)}")
     fwd = Transformer.from_crs("EPSG:4326", "EPSG:5070", always_xy=True)
 
-    base = np.load("out/wa_input_full_sum_20250719_18z.npz")
+    base = np.load(statics_path)
     statics = base["channels"].copy()
     land = statics[12] > 0
 
@@ -170,7 +185,7 @@ def main(start="2025-06-01", end="2025-09-30") -> None:
 
         # cache prediction + target so re-scoring under a different protocol is
         # free and does not require re-fetching HRRR
-        np.savez_compressed(f"data/preds/{key}.npz", prob=p.astype(np.float32),
+        np.savez_compressed(f"{preds_dir}/{key}.npz", prob=p.astype(np.float32),
                             obs=obs.astype(np.uint8), pers=pers.astype(np.uint8))
 
         y, s = obs[land].ravel(), p[land].ravel()

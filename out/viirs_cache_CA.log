@@ -1,0 +1,10 @@
+region bbox: (-124.5, 32.5, -114.0, 42.1)  cache: data/viirs_cache_CA
+[  1/31] 2024-10-01  granules=  6  detections=   153  running total=153
+[  2/31] 2024-10-02  granules=  6  detections=   119  running total=272
+[  3/31] 2024-10-03  granules=  6  detections=   117  running total=389
+[  4/31] 2024-10-04  granules=  5  detections=    86  running total=475
+[  5/31] 2024-10-05  granules=  6  detections=    87  running total=562
+[  6/31] 2024-10-06  granules=  6  detections=   127  running total=689
+[  7/31] 2024-10-07  granules=  6  detections=   187  running total=876
+[  8/31] 2024-10-08  granules=  6  detections=   194  running total=1,070
+[  9/31] 2024-10-09  granules=  5  detections=   183  running total=1,253

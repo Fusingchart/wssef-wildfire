@@ -16,8 +16,17 @@ import numpy as np
 
 CMR = "https://cmr.earthdata.nasa.gov/search/granules.json"
 TOKEN = open(".secrets/earthdata.token").read().strip()
-WA_BBOX = (-125, 45, -116, 49)
+WA_BBOX = (-125, 45, -116, 49)   # default; overridden by set_region()
 CACHE = "data/viirs_cache"
+
+
+def set_region(name: str):
+    """Point the cache at a different region (see region.REGIONS)."""
+    global WA_BBOX, CACHE
+    from region import bbox
+    WA_BBOX = bbox(name)
+    CACHE = f"data/viirs_cache_{name}"
+    os.makedirs(CACHE, exist_ok=True)
 
 
 def granules_for_day(d: date) -> list[dict]:
@@ -89,8 +98,11 @@ def harvest_day(d: date) -> dict | None:
     return dict(day=str(d), granules=len(grans), detections=len(pack["lat"]))
 
 
-def main(start: str = "2025-06-01", end: str = "2025-09-30") -> None:
+def main(start: str = "2025-06-01", end: str = "2025-09-30", region: str | None = None) -> None:
+    if region:
+        set_region(region)
     os.makedirs(CACHE, exist_ok=True)
+    print(f"region bbox: {WA_BBOX}  cache: {CACHE}")
     d0 = date.fromisoformat(start)
     d1 = date.fromisoformat(end)
     n = (d1 - d0).days + 1
