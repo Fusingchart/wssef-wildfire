@@ -90,10 +90,21 @@ Evaluated under the three matching rules the model's own authors propose
   the same fraction of the state would achieve.
 - A leave-one-out fire climatology outperforms the model 96× on F1.
 
-**Interpretation.** The model appears to have learned a population-shaped
-static prior rather than fire behaviour. [CA REPLICATION PENDING — testing
-whether this also holds on the model's own October 2024 California test month,
-which distinguishes an intrinsic flaw from a domain-shift artifact.]
+**Interpretation.** The model learned a population-shaped static prior rather
+than fire behaviour, and this is intrinsic rather than a domain-shift artifact.
+Run over the model's own October 2024 California test month (n=94), the
+behaviour is identical — 95.7% static, +0.44 population correlation — but
+apparent skill is far better (median AUROC 0.797). The difference is not that
+population predicts fire in California: California's median land cell holds
+zero people and essentially never burns, so a population prior earns its AUROC
+by ranking empty terrain safe. Washington has no comparable empty non-burning
+mass, so the same prior inverts. Persistence still beats the model 43x
+in-domain.
+
+All five released checkpoints show the same pattern (static fraction 93.9–97.5%,
+population correlation +0.42 to +0.48, observed-fire correlation +0.009 to
++0.034). Averaging them makes performance worse, not better — the seeds share a
+systematic bias rather than differing by independent noise.
 
 ## Where I would most value your judgement
 
@@ -122,5 +133,9 @@ which distinguishes an intrinsic flaw from a domain-shift artifact.]
    inputs, on the theory that static LANDFIRE fuel classes cannot represent
    cheatgrass curing. Is that ecologically sound for our shrub-steppe?
 
-*Data and code: all public sources; nothing proprietary. Full methods and
-results available on request.*
+*Data and code: all public sources; nothing proprietary. Full write-up in
+`docs/findings.md`; send that rather than this page to anyone who wants detail.*
+
+**Note on sequencing:** send `03_ellison_nwfsc.md` first. A referral from the
+Consortium coordinator turns this from a cold email into a warm one, and the
+opening line becomes "Autumn Ellison suggested I contact you."*
