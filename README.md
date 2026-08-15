@@ -188,3 +188,59 @@ No subgroup rescues it -- the failure is uniform, not regime-specific.
   what information each has access to. That is the point -- excluding fire
   state appears to be a fatal design choice -- but it must be stated plainly
   rather than presented as a like-for-like model comparison.
+
+
+## MECHANISM: why it is at chance
+
+Five independent diagnostics, all from the cached predictions.
+
+**A. It emits a near-static map.** 95.4% of prediction variance is a fixed
+spatial pattern; only 4.6% is temporal. Median pairwise spatial rank
+correlation between timesteps: **0.926**. The model produces essentially the
+same map every time -- a climatology, not a forecast. A static map cannot
+track fire, because fire moves.
+
+**B. Recall is exactly what blanketing predicts.** Compared with randomly
+flagging the same fraction of area:
+
+| threshold | area flagged | model recall | random recall | ratio |
+|---|---|---|---|---|
+| 0.1 | 45.3% | 0.4111 | 0.4518 | **0.91x** |
+| 0.3 | 32.1% | 0.3147 | 0.3182 | **0.99x** |
+| 0.5 | 26.6% | 0.2853 | 0.2632 | 1.08x |
+| 0.9 | 16.6% | 0.2388 | 0.1627 | 1.47x |
+
+At operational thresholds the model catches no more fire than blanketing that
+much of the state at random -- and at 0.1 it does slightly worse.
+
+**C. A leave-one-out fire climatology beats it 96x.**
+
+| | precision | recall | F1 |
+|---|---|---|---|
+| LOO climatology | 0.08292 | 0.630 | **0.14654** |
+| WILDFIRE-FM p>=0.5 | 0.00076 | 0.285 | **0.00153** |
+
+No leakage -- each timestep is scored against a climatology built from the
+other 300.
+
+**D. The fixed pattern tracks population, not fire.**
+
+| spearman(time-mean prediction, X) | |
+|---|---|
+| population | **+0.429** |
+| housing density | +0.296 |
+| canopy cover | -0.070 |
+| fuel model | -0.131 |
+| **observed fire frequency** | **+0.009** |
+
+Essentially zero correlation with where fire actually occurred, and moderate
+positive correlation with where people live.
+
+**E. Geography inverts.** The model puts **2.40x** more probability on the wet
+west side, which recorded **0.32x** the fire (397 vs 1,246 cell-timesteps).
+
+Taken together: the model learned a population-shaped static prior, the
+weather channels barely move it (4.6% of variance), and so its output is
+uncorrelated with fire location. This is consistent with the wind result
+(+0.033) and with FireSenseNet's independent finding that wind acts as noise
+at daily resolution.
