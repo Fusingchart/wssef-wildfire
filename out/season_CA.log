@@ -1,0 +1,14 @@
+region CA: grid 254 x 232
+persistent-anomaly filter: 0 cells, 0 detections removed (0.00%)
+cached detections: 4,068
+  2024-10-03T12  obs=  11  model_f1=0.0019  pers_f1=0.1304  auroc=0.734  [10 done]
+  2024-10-06T18  obs=   1  model_f1=0.0003  pers_f1=0.0714  auroc=0.821  [20 done]
+  2024-10-10T06  obs=  30  model_f1=0.0079  pers_f1=0.1695  auroc=0.822  [30 done]
+  2024-10-13T00  obs=  39  model_f1=0.0108  pers_f1=0.1739  auroc=0.788  [40 done]
+  2024-10-16T12  obs=   4  model_f1=0.0015  pers_f1=0.0833  auroc=0.898  [50 done]
+  2024-10-20T00  obs=  42  model_f1=0.0106  pers_f1=0.2759  auroc=0.868  [60 done]
+  2024-10-22T18  obs=   1  model_f1=0.0003  pers_f1=0.0667  auroc=0.810  [70 done]
+  2024-10-26T12  obs=   3  model_f1=0.0008  pers_f1=0.0000  auroc=0.690  [80 done]
+  2024-10-29T12  obs=  33  model_f1=0.0068  pers_f1=0.0299  auroc=0.745  [90 done]
+
+complete. scored=94  skipped=30

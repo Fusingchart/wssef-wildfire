@@ -244,3 +244,59 @@ weather channels barely move it (4.6% of variance), and so its output is
 uncorrelated with fire location. This is consistent with the wind result
 (+0.033) and with FireSenseNet's independent finding that wind acts as noise
 at daily resolution.
+
+
+## CALIFORNIA CONTROL (n=94, Oct 2024 - the model's own test month)
+
+Run to test whether the static-map behaviour is intrinsic or a domain-shift
+artifact. Prediction registered before the data existed: static fraction would
+stay high, fire correlation would be substantially positive in CA.
+**Half right.**
+
+| | Washington | California |
+|---|---|---|
+| issue times | 301 | 94 |
+| variance in fixed spatial pattern | 95.4% | **95.7%** |
+| median inter-timestep rank corr | 0.935 | **0.923** |
+| spearman(mean pred, population) | +0.429 | **+0.441** |
+| spearman(mean pred, housing) | +0.296 | **+0.289** |
+| median AUROC | 0.477 | **0.797** |
+| % issue times below chance | 55.1% | **1.1%** |
+| mean p separation (burned - unburned) | 0.0152 | **0.4427** |
+| pooled exact F1, model | 0.00153 | 0.00372 |
+| pooled exact F1, persistence | 0.45399 | 0.15998 |
+| persistence / model | 298x | **43x** |
+
+**The behaviour is identical; the skill is not.** Static-map fraction,
+inter-timestep correlation, and the correlations with population and housing
+are the same to within noise across both regions. The model emits the same
+population-shaped near-static prior either way.
+
+**Why it works in California.** Not because population correlates strongly
+with fire there -- spearman(population, fire frequency) is only +0.148 in CA
+vs +0.078 in WA, both weak. The discrimination comes from the *negative* class:
+
+| | WA | CA |
+|---|---|---|
+| median population, cells that burned | 28.3 | 207.1 |
+| median population, all land cells | 5.8 | **0.0** |
+
+California's median land cell holds **zero people** -- Mojave, Central Valley
+agriculture, Great Basin -- and those cells essentially never burn. So a
+population-shaped prior gains most of its AUROC by correctly ranking the empty
+majority as safe, not by finding fire. Washington has no comparable empty
+non-burning mass: its dry east is sparsely populated *and* is where fire
+happens, so the same prior inverts.
+
+**Two findings that survive in-domain:**
+
+1. Even on its own test month in its own training region, **persistence beats
+   the model 43x** on pooled exact F1. Not a domain-shift artifact.
+2. In CA the model has AUROC 0.797 but pooled F1 0.0037 -- decent *ranking*,
+   catastrophic *calibration and precision*. It flags enough area to catch 65%
+   of fire at p>=0.5, with precision near zero.
+
+**What this licenses saying:** the model learned "fire happens where people
+are." That heuristic is accidentally strong in California and actively
+misleading in Washington. Reported in-domain metrics therefore overstate what
+it learned about fire behaviour.
