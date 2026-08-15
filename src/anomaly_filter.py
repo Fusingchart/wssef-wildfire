@@ -44,15 +44,26 @@ def load_season() -> tuple[np.ndarray, ...]:
 
 
 def find_persistent(lat, lon, t, verbose: bool = True) -> set:
+    """Flag persistent sources, keyed by (cell_y, cell_x, year).
+
+    Scoped per year deliberately. The criteria are within-season ones -- a span
+    of 45 days, 3 distinct calendar months -- and pooling years breaks all
+    three: calendar month ignores year, so a cell burning in July 2018, August
+    2019 and September 2020 registers three "months" and is wrongly flagged;
+    span and episode counts inflate the same way across year boundaries.
+    A genuine industrial source shows the signature within each year anyway.
+    """
     day = (t // 86400).astype(int)
-    month = np.array([datetime.fromtimestamp(x, timezone.utc).month for x in t])
+    dts = [datetime.fromtimestamp(x, timezone.utc) for x in t]
+    month = np.array([d.month for d in dts])
+    year = np.array([d.year for d in dts])
     ky = np.round(lat / BIN_DEG).astype(int)
     kx = np.round(lon / BIN_DEG).astype(int)
 
     days_by, months_by = defaultdict(set), defaultdict(set)
-    for a, b, d, m in zip(ky, kx, day, month):
-        days_by[(a, b)].add(d)
-        months_by[(a, b)].add(m)
+    for a, b, yr, d, m in zip(ky, kx, year, day, month):
+        days_by[(a, b, int(yr))].add(d)
+        months_by[(a, b, int(yr))].add(m)
 
     persistent = {}
     for k, ds in days_by.items():
@@ -87,18 +98,19 @@ def find_persistent(lat, lon, t, verbose: bool = True) -> set:
     return set(persistent.keys())
 
 
-def mask_for(lat, lon, persistent: set) -> np.ndarray:
-    """Boolean mask: True where a detection sits in a flagged persistent cell."""
+def mask_for(lat, lon, t, persistent: set) -> np.ndarray:
+    """True where a detection sits in a cell flagged persistent *in its year*."""
     ky = np.round(lat / BIN_DEG).astype(int)
     kx = np.round(lon / BIN_DEG).astype(int)
-    return np.array([(a, b) in persistent for a, b in zip(ky, kx)])
+    yr = np.array([datetime.fromtimestamp(x, timezone.utc).year for x in t])
+    return np.array([(a, b, int(y)) in persistent for a, b, y in zip(ky, kx, yr)])
 
 
 def main() -> None:
     lat, lon, t, conf = load_season()
     print(f"season detections: {len(lat):,}\n")
     persistent = find_persistent(lat, lon, t)
-    bad = mask_for(lat, lon, persistent)
+    bad = mask_for(lat, lon, t, persistent)
     print()
     print(f"detections removed : {bad.sum():,} / {len(lat):,} ({100*bad.mean():.2f}%)")
     print(f"detections retained: {(~bad).sum():,}")

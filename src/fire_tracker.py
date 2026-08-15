@@ -94,7 +94,7 @@ def load_region_detections(region: str = "WA"):
 
     keep = conf != 0 if conf.max() <= 2 else conf >= 7
     lat, lon, t = lat[keep], lon[keep], t[keep]
-    bad = mask_for(lat, lon, find_persistent(lat, lon, t, verbose=False))
+    bad = mask_for(lat, lon, t, find_persistent(lat, lon, t, verbose=False))
     return lat[~bad], lon[~bad], t[~bad]
 
 

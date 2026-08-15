@@ -64,7 +64,7 @@ def load_detections() -> tuple[np.ndarray, ...]:
 
     # drop persistent industrial thermal anomalies (refineries, mills, flares)
     persistent = find_persistent(lat, lon, t, verbose=False)
-    bad = mask_for(lat, lon, persistent)
+    bad = mask_for(lat, lon, t, persistent)
     print(f"persistent-anomaly filter: {len(persistent)} cells, "
           f"{bad.sum():,} detections removed ({100*bad.mean():.2f}%)")
     return lat[~bad], lon[~bad], t[~bad]
