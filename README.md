@@ -134,3 +134,57 @@ authors to settle directly.
 **The headline survives the fix.** With all 16 channels real and the best
 aggregation chosen, persistence still beats the model 64x on exact matching and
 29x on union. "You built the input wrong" is now ruled out as an explanation.
+
+
+## SEASON RESULT (n=301 issue times, 1 Jun - 30 Sep 2025)
+
+2,885 observed fire cells after the persistent-anomaly filter. All 16 channels
+real, population by sum, strictly causal persistence, three matching rules.
+
+### Pooled (micro-averaged over every cell of every issue time)
+
+| | precision | recall | F1 |
+|---|---|---|---|
+| WILDFIRE-FM p>=0.5 | 0.00076 | 0.285 | **0.00153** |
+| PERSISTENCE | 0.42104 | 0.493 | **0.45399** |
+
+Persistence beats the model by **297x** on pooled exact F1. Under all rules:
+model 0.00129 / 0.00173 / 0.01041 vs persistence 0.45399 / 0.56674 / 0.63508.
+
+### Discrimination: at or below chance
+
+| | |
+|---|---|
+| AUROC median | **0.4767** |
+| AUROC mean | 0.4762 |
+| timesteps below chance | **166 / 301 (55.1%)** |
+| below 0.30 | 60 / 301 (19.9%) |
+| PR-AUC lift below 1.0x | 71 / 301 (23.6%) |
+| mean p at fire cells vs land | 0.2957 vs 0.2950 |
+
+Mean predicted probability at cells that burned is **0.0007 higher** than at
+land that did not. The model's spatial ranking is statistically
+indistinguishable from chance across the season.
+
+Median frequency bias: **706x** (flags ~3,563 cells against ~5 that burn).
+
+### Paired test
+Wilcoxon signed-rank, model vs persistence per timestep:
+p = 1.3e-35 (exact), 7.9e-36 (tolerated and union). Model wins 68/301 on exact.
+
+### The failure does not cluster
+Median AUROC by issue hour: 00z 0.484, 06z 0.486, 12z 0.446, 18z 0.443.
+By fire size: 1-2 cells 0.554, 3-5 0.452, 6-15 0.441, 16+ 0.479.
+No subgroup rescues it -- the failure is uniform, not regime-specific.
+
+### Caveats
+- One checkpoint (seed 42 of 5 released). Should repeat across seeds.
+- One region, one season.
+- The authors never claimed WA coverage; these are explicitly California
+  regional weights. The contribution is quantifying *how* it fails (below
+  chance, uniformly) and why, not that it fails.
+- **Framing honestly:** persistence uses recent fire location; WILDFIRE-FM
+  takes no prior fire state as input at all. So this is partly a comparison of
+  what information each has access to. That is the point -- excluding fire
+  state appears to be a fatal design choice -- but it must be stated plainly
+  rather than presented as a like-for-like model comparison.
