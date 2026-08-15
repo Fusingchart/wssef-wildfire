@@ -1,0 +1,21 @@
+loaded 5 checkpoints on mps
+
+persistent-anomaly filter: 28 cells, 990 detections removed (4.69%)
+detections: 20,104
+
+  2025-06-11T06  [20 forecast times x 5 seeds]
+  2025-06-18T06  [40 forecast times x 5 seeds]
+  2025-06-27T12  [60 forecast times x 5 seeds]
+  2025-07-08T06  [80 forecast times x 5 seeds]
+  2025-07-15T00  [100 forecast times x 5 seeds]
+  2025-07-23T12  [120 forecast times x 5 seeds]
+  2025-08-02T00  [140 forecast times x 5 seeds]
+  2025-08-10T12  [160 forecast times x 5 seeds]
+  2025-08-19T12  [180 forecast times x 5 seeds]
+  2025-08-28T06  [200 forecast times x 5 seeds]
+  2025-09-03T12  [220 forecast times x 5 seeds]
+  2025-09-10T06  [240 forecast times x 5 seeds]
+  2025-09-17T18  [260 forecast times x 5 seeds]
+  2025-09-24T00  [280 forecast times x 5 seeds]
+
+complete. 298 forecast times x 5 seeds

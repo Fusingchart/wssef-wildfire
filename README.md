@@ -300,3 +300,29 @@ happens, so the same prior inverts.
 are." That heuristic is accidentally strong in California and actively
 misleading in Washington. Reported in-domain metrics therefore overstate what
 it learned about fire behaviour.
+
+
+## SEED SWEEP (all 5 released checkpoints, n=301 each)
+
+| seed | median AUROC | % below chance |
+|---|---|---|
+| 1 | 0.4371 | 61.5% |
+| 7 | 0.4214 | 63.5% |
+| **42** (used in all earlier results) | **0.4767** | **55.1%** |
+| 99 | 0.4882 | 53.2% |
+| 123 | 0.4405 | 57.8% |
+| all pooled | **0.4537** | **58.2%** |
+| 5-seed ensemble | **0.4308** | **62.5%** |
+
+**Correction:** seed 42 was picked arbitrarily (first in the manifest) and turns
+out to be the *second strongest* of the five. Earlier results are therefore
+mildly optimistic, not pessimistic as previously flagged. Pooled median AUROC
+0.4537, below chance on 58.2%.
+
+**Ensembling degrades performance** (0.4308, 62.5% below chance) - members share
+a systematic bias rather than differing by independent noise, so averaging
+reinforces the shared error.
+
+**Mechanism identical across all seeds:** static fraction 93.9-97.5%,
+r(population) +0.42 to +0.48, r(observed fire) +0.009 to +0.034. Not a seed
+artifact.

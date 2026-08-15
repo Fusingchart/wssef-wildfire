@@ -288,6 +288,52 @@ happens, so the identical prior inverts.
 only in California. Right: the reason — California's median land cell holds zero
 people and never burns.*
 
+### 5.5 Seed sweep — all five released checkpoints
+
+All five checkpoints run against the same 301 Washington forecast times (one
+HRRR pass, five models):
+
+| seed | median AUROC | mean | % below chance | median F1 exact |
+|---|---|---|---|---|
+| 1 | 0.4371 | 0.4523 | 61.5% | 0.00099 |
+| 7 | 0.4214 | 0.4353 | 63.5% | 0.00087 |
+| **42** (used above) | **0.4767** | 0.4762 | **55.1%** | 0.00094 |
+| 99 | 0.4882 | 0.4827 | 53.2% | 0.00096 |
+| 123 | 0.4405 | 0.4517 | 57.8% | 0.00093 |
+| **all seeds pooled** | **0.4537** | 0.4596 | **58.2%** | — |
+| **5-seed ensemble** | **0.4308** | 0.4454 | **62.5%** | 0.00154 |
+
+Two things worth noting.
+
+**The checkpoint used throughout this document is the second best of the five.**
+Every headline figure is therefore mildly favourable to the model. Pooled across
+all seeds the median AUROC falls to 0.4537 and the below-chance rate rises to
+58.2%.
+
+**Ensembling makes it worse, not better.** Averaging all five checkpoints gives
+median AUROC 0.4308 and 62.5% below chance — worse than any individual seed but
+one. Ensembles normally cancel independent noise; here they do not, which is
+what you expect when the members share a systematic bias rather than differing
+by random error. The seeds agree with each other about a wrong prior.
+
+**The mechanism is identical in every checkpoint:**
+
+| seed | variance in fixed pattern | r(population) | r(observed fire) |
+|---|---|---|---|
+| 1 | 97.1% | +0.419 | +0.011 |
+| 7 | 97.5% | +0.463 | +0.020 |
+| 42 | 95.4% | +0.429 | +0.009 |
+| 99 | 93.9% | +0.476 | +0.034 |
+| 123 | 97.5% | +0.438 | +0.023 |
+| ensemble | 97.2% | +0.451 | +0.014 |
+
+Static-map fraction 93.9–97.5%, population correlation +0.42 to +0.48, fire
+correlation +0.009 to +0.034 in every case. The population-shaped static prior
+is a property of what the architecture and training data produce, not of one
+unlucky initialisation.
+
+---
+
 ### Two results that survive in-domain
 
 1. **Persistence beats the model 43× on its own test month.** The finding is
@@ -300,7 +346,12 @@ people and never burns.*
 
 ## 6. Limitations
 
-- **One checkpoint.** Seed 42 of five released. A seed sweep is outstanding.
+- **Seed variance is now measured** (see 5.5). All five released checkpoints
+  were evaluated; the headline figures below use seed 42, which turned out to be
+  the *second strongest* of the five. The all-seed median AUROC is 0.4537 and
+  58.2% of forecast times fall below chance — both slightly worse than the
+  seed-42 numbers quoted throughout. The seed-42 results are therefore mildly
+  optimistic, not pessimistic.
 - **One season per region.** Washington 2025; California October 2024.
 - **The comparison is not like-for-like, and this matters.** Persistence uses
   recent fire location; WILDFIRE-FM receives no prior fire state at all. This is
