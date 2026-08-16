@@ -6,3 +6,13 @@ __pycache__/
 
 .secrets/
 *.token
+
+# Derived / re-fetchable data — do not version
+data/viirs_cache/
+data/viirs_cache_*/
+data/preds/
+data/preds_*/
+data/hrrr_tmp/
+data/statics/
+data/feds_wa_*.json
+data/*.npz
