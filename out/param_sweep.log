@@ -1,0 +1,36 @@
+sweeping 27 parameter sets over [2020, 2021]
+
+  [ 1/27] eps=  750 track= 3000 alpha= 2000  score=0.7226
+  [ 2/27] eps=  750 track= 3000 alpha= 3000  score=0.6739
+  [ 3/27] eps=  750 track= 3000 alpha= 5000  score=0.6196
+  [ 4/27] eps=  750 track= 5000 alpha= 2000  score=0.6657
+  [ 5/27] eps=  750 track= 5000 alpha= 3000  score=0.6265
+  [ 6/27] eps=  750 track= 5000 alpha= 5000  score=0.5772
+  [ 7/27] eps=  750 track= 8000 alpha= 2000  score=0.6221
+  [ 8/27] eps=  750 track= 8000 alpha= 3000  score=0.5609
+  [ 9/27] eps=  750 track= 8000 alpha= 5000  score=0.5074
+  [10/27] eps= 1000 track= 3000 alpha= 2000  score=0.7193
+  [11/27] eps= 1000 track= 3000 alpha= 3000  score=0.6739
+  [12/27] eps= 1000 track= 3000 alpha= 5000  score=0.6196
+  [13/27] eps= 1000 track= 5000 alpha= 2000  score=0.6657
+  [14/27] eps= 1000 track= 5000 alpha= 3000  score=0.6265
+  [15/27] eps= 1000 track= 5000 alpha= 5000  score=0.5772
+  [16/27] eps= 1000 track= 8000 alpha= 2000  score=0.6221
+  [17/27] eps= 1000 track= 8000 alpha= 3000  score=0.5609
+  [18/27] eps= 1000 track= 8000 alpha= 5000  score=0.5074
+  [19/27] eps= 1500 track= 3000 alpha= 2000  score=0.7193
+  [20/27] eps= 1500 track= 3000 alpha= 3000  score=0.6739
+  [21/27] eps= 1500 track= 3000 alpha= 5000  score=0.6196
+  [22/27] eps= 1500 track= 5000 alpha= 2000  score=0.6657
+  [23/27] eps= 1500 track= 5000 alpha= 3000  score=0.6265
+  [24/27] eps= 1500 track= 5000 alpha= 5000  score=0.5772
+  [25/27] eps= 1500 track= 8000 alpha= 2000  score=0.6221
+  [26/27] eps= 1500 track= 8000 alpha= 3000  score=0.5609
+  [27/27] eps= 1500 track= 8000 alpha= 5000  score=0.5074
+
+best parameter sets:
+  score 0.7226  {'CLUSTER_EPS_M': 750, 'TRACK_DIST_M': 3000, 'ALPHA_M': 2000}
+  score 0.7193  {'CLUSTER_EPS_M': 1000, 'TRACK_DIST_M': 3000, 'ALPHA_M': 2000}
+  score 0.7193  {'CLUSTER_EPS_M': 1500, 'TRACK_DIST_M': 3000, 'ALPHA_M': 2000}
+  score 0.6739  {'CLUSTER_EPS_M': 1000, 'TRACK_DIST_M': 3000, 'ALPHA_M': 3000}
+  score 0.6739  {'CLUSTER_EPS_M': 1500, 'TRACK_DIST_M': 3000, 'ALPHA_M': 3000}

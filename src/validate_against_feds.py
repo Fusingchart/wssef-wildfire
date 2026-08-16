@@ -36,12 +36,12 @@ def fetch_feds(year: int, cache_path: str | None = None, verbose: bool = True) -
     fetch is complete.
     """
     import os
-    cache_path = cache_path or f"data/feds_wa_{year}.json"
+    cache_path = cache_path or f"data/feds_wa_{year}_junsep.json"
     if os.path.exists(cache_path):
         return json.load(open(cache_path))
 
     base = (f"{FEDS_URL}?bbox={WA_BBOX}"
-            f"&datetime={year}-06-01T00:00:00Z/{year}-10-31T00:00:00Z")
+            f"&datetime={year}-06-01T00:00:00Z/{year}-09-30T23:59:59Z")   # match the VIIRS cache window exactly
 
     def get(offset, limit):
         url = f"{base}&limit={limit}&offset={offset}"
@@ -219,11 +219,15 @@ def report(year: int, mine: dict, feds: dict) -> dict:
 
 def sweep(years: list[int]):
     """Grid search the tracker's free parameters against FEDS agreement."""
+    # First sweep put the optimum at the lower boundary for both TRACK_DIST_M
+    # and ALPHA_M, which means the box was mis-specified rather than solved.
+    # Extended downward; CLUSTER_EPS_M held at 1000 since 750-1500 scored
+    # within 0.003 of each other. Floor of 500 m on alpha: VIIRS pixels are
+    # 375 m, so a smaller radius starts rejecting legitimate triangles.
     grid = [
-        dict(CLUSTER_EPS_M=e, TRACK_DIST_M=d, ALPHA_M=a)
-        for e in (750, 1000, 1500)
-        for d in (3000, 5000, 8000)
-        for a in (2000, 3000, 5000)
+        dict(CLUSTER_EPS_M=1000, TRACK_DIST_M=d, ALPHA_M=a)
+        for d in (1000, 1500, 2000, 3000)
+        for a in (500, 750, 1000, 1500, 2000)
     ]
     print(f"sweeping {len(grid)} parameter sets over {years}\n")
     results = []
@@ -238,7 +242,14 @@ def sweep(years: list[int]):
             big = {k: v for k, v in feds_cache[y].items() if v["area_km2"] >= 1.0}
             rec = sum(1 for k in big if k in used_f) / max(len(big), 1)
             iou = np.median([m[2] for m in matched]) if matched else 0.0
-            scores.append(rec * iou)   # reward both finding fires and matching shape
+            # penalise systematic area bias in either direction
+            if matched:
+                ar = np.median([mine[mk]["area_km2"] / max(feds[fk]["area_km2"], 1e-9)
+                                for mk, fk, _ in matched]) if (feds := feds_cache[y]) else 1.0
+            else:
+                ar = 1.0
+            area_pen = 1.0 / max(ar, 1.0 / max(ar, 1e-9))
+            scores.append(rec * iou * area_pen)
         s = float(np.mean(scores)) if scores else 0.0
         results.append((s, p))
         print(f"  [{i:2d}/{len(grid)}] eps={p['CLUSTER_EPS_M']:5d} "
@@ -248,7 +259,7 @@ def sweep(years: list[int]):
     for s, p in results[:5]:
         print(f"  score {s:.4f}  {p}")
     json.dump([{"score": s, **p} for s, p in results],
-              open("out/feds_param_sweep.json", "w"), indent=2)
+              open("out/feds_param_sweep2.json", "w"), indent=2)
     return results
 
 

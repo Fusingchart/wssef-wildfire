@@ -5,9 +5,9 @@ NASA's FEDS product: cluster detections spatially at each time step, associate
 clusters with existing fire objects across time, and describe each object by the
 alpha shape of its accumulated pixels.
 
-Parameters below are defaults, not established values. They must be validated
-against FEDS on the 2018-2021 overlap before any result built on them is
-trusted -- see `validate_against_feds.py`.
+Parameters are calibrated against FEDS on 2020-2021 by grid search; 2018 and
+2019 are therefore held out and serve as the honest check. See
+`validate_against_feds.py`.
 
 Everything runs in EPSG:5070 metres so distance thresholds are metric.
 """
@@ -22,12 +22,17 @@ from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
-# --- parameters (see module docstring: these need validating) ---
+# --- parameters, calibrated against FEDS on 2020-2021 (see feds_param_sweep2.json) ---
+# Grid search over track x alpha, scored on recall x IoU x area-bias penalty.
+# Optimum is interior to the search box in both dimensions, and the surface
+# falls off in every direction from it. The first sweep put the optimum on the
+# lower wall of a narrower grid, which meant the box was mis-specified rather
+# than solved; extending it downward moved the score 0.7226 -> 0.8571.
 STEP_H = 12           # tracking time step
-CLUSTER_EPS_M = 1000  # spatial clustering distance within one step
-TRACK_DIST_M = 5000   # association distance to an existing fire
+CLUSTER_EPS_M = 1000  # spatial clustering within a step; 750-1500 all scored within 0.003
+TRACK_DIST_M = 1500   # association distance to an existing fire (was 5000)
 MAX_GAP_H = 120       # a fire is closed after this long with no detections
-ALPHA_M = 3000        # alpha-shape radius; larger = more convex
+ALPHA_M = 1000        # alpha-shape radius (was 3000); larger over-inflates area
 MIN_PIXELS = 3        # ignore objects smaller than this at first detection
 
 

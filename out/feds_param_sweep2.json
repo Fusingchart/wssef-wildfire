@@ -1,0 +1,122 @@
+[
+  {
+    "score": 0.8571387818438256,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 1500,
+    "ALPHA_M": 1000
+  },
+  {
+    "score": 0.8494621806312012,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 2000,
+    "ALPHA_M": 1000
+  },
+  {
+    "score": 0.8273012824089978,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 1000,
+    "ALPHA_M": 1500
+  },
+  {
+    "score": 0.82686421999067,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 3000,
+    "ALPHA_M": 1000
+  },
+  {
+    "score": 0.8230229215881899,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 1000,
+    "ALPHA_M": 1000
+  },
+  {
+    "score": 0.8141851242573801,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 1500,
+    "ALPHA_M": 1500
+  },
+  {
+    "score": 0.7941950328602532,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 2000,
+    "ALPHA_M": 1500
+  },
+  {
+    "score": 0.7864712984811686,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 1000,
+    "ALPHA_M": 2000
+  },
+  {
+    "score": 0.7803894538727729,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 1500,
+    "ALPHA_M": 2000
+  },
+  {
+    "score": 0.764866475069375,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 1500,
+    "ALPHA_M": 750
+  },
+  {
+    "score": 0.758954339834861,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 2000,
+    "ALPHA_M": 750
+  },
+  {
+    "score": 0.7587517680115548,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 2000,
+    "ALPHA_M": 2000
+  },
+  {
+    "score": 0.7550449767719938,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 3000,
+    "ALPHA_M": 1500
+  },
+  {
+    "score": 0.7402699336846147,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 3000,
+    "ALPHA_M": 750
+  },
+  {
+    "score": 0.7374095792884556,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 1000,
+    "ALPHA_M": 750
+  },
+  {
+    "score": 0.7192519741683647,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 3000,
+    "ALPHA_M": 2000
+  },
+  {
+    "score": 0.6428386213713715,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 2000,
+    "ALPHA_M": 500
+  },
+  {
+    "score": 0.6420862579085589,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 1500,
+    "ALPHA_M": 500
+  },
+  {
+    "score": 0.6358306470277288,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 3000,
+    "ALPHA_M": 500
+  },
+  {
+    "score": 0.6254256017799432,
+    "CLUSTER_EPS_M": 1000,
+    "TRACK_DIST_M": 1000,
+    "ALPHA_M": 500
+  }
+]

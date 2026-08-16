@@ -1,0 +1,29 @@
+sweeping 20 parameter sets over [2020, 2021]
+
+  [ 1/20] eps= 1000 track= 1000 alpha=  500  score=0.6254
+  [ 2/20] eps= 1000 track= 1000 alpha=  750  score=0.7374
+  [ 3/20] eps= 1000 track= 1000 alpha= 1000  score=0.8230
+  [ 4/20] eps= 1000 track= 1000 alpha= 1500  score=0.8273
+  [ 5/20] eps= 1000 track= 1000 alpha= 2000  score=0.7865
+  [ 6/20] eps= 1000 track= 1500 alpha=  500  score=0.6421
+  [ 7/20] eps= 1000 track= 1500 alpha=  750  score=0.7649
+  [ 8/20] eps= 1000 track= 1500 alpha= 1000  score=0.8571
+  [ 9/20] eps= 1000 track= 1500 alpha= 1500  score=0.8142
+  [10/20] eps= 1000 track= 1500 alpha= 2000  score=0.7804
+  [11/20] eps= 1000 track= 2000 alpha=  500  score=0.6428
+  [12/20] eps= 1000 track= 2000 alpha=  750  score=0.7590
+  [13/20] eps= 1000 track= 2000 alpha= 1000  score=0.8495
+  [14/20] eps= 1000 track= 2000 alpha= 1500  score=0.7942
+  [15/20] eps= 1000 track= 2000 alpha= 2000  score=0.7588
+  [16/20] eps= 1000 track= 3000 alpha=  500  score=0.6358
+  [17/20] eps= 1000 track= 3000 alpha=  750  score=0.7403
+  [18/20] eps= 1000 track= 3000 alpha= 1000  score=0.8269
+  [19/20] eps= 1000 track= 3000 alpha= 1500  score=0.7550
+  [20/20] eps= 1000 track= 3000 alpha= 2000  score=0.7193
+
+best parameter sets:
+  score 0.8571  {'CLUSTER_EPS_M': 1000, 'TRACK_DIST_M': 1500, 'ALPHA_M': 1000}
+  score 0.8495  {'CLUSTER_EPS_M': 1000, 'TRACK_DIST_M': 2000, 'ALPHA_M': 1000}
+  score 0.8273  {'CLUSTER_EPS_M': 1000, 'TRACK_DIST_M': 1000, 'ALPHA_M': 1500}
+  score 0.8269  {'CLUSTER_EPS_M': 1000, 'TRACK_DIST_M': 3000, 'ALPHA_M': 1000}
+  score 0.8230  {'CLUSTER_EPS_M': 1000, 'TRACK_DIST_M': 1000, 'ALPHA_M': 1000}

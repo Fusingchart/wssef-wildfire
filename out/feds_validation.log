@@ -1,0 +1,46 @@
+=== 2021 season cached; running FEDS validation ===
+
+=== 2018 ===
+  FEDS fires               61   (>=1 km2: 60)
+  tracker fires           248
+  matched                  42
+  recall on >=1 km2      70.0%
+  tracker unmatched       206  (83%)
+  median IoU            0.705   IQR [0.410, 0.866]
+  area ratio (mine/FEDS) median  1.37x   IQR [1.09, 2.25]
+  total matched area        2892 vs     1927 km2  (1.50x)
+
+=== 2019 ===
+  FEDS fires               37   (>=1 km2: 37)
+  tracker fires           168
+  matched                  16
+  recall on >=1 km2      43.2%
+  tracker unmatched       152  (90%)
+  median IoU            0.825   IQR [0.611, 0.883]
+  area ratio (mine/FEDS) median  1.19x   IQR [1.10, 1.57]
+  total matched area         535 vs      386 km2  (1.39x)
+
+=== 2020 ===
+  FEDS fires               56   (>=1 km2: 56)
+  tracker fires           174
+  matched                  40
+  recall on >=1 km2      71.4%
+  tracker unmatched       134  (77%)
+  median IoU            0.759   IQR [0.568, 0.893]
+  area ratio (mine/FEDS) median  1.22x   IQR [1.06, 1.58]
+  total matched area        4185 vs     2875 km2  (1.46x)
+
+=== 2021 ===
+  FEDS fires               50   (>=1 km2: 50)
+  tracker fires           189
+  matched                  41
+  recall on >=1 km2      82.0%
+  tracker unmatched       148  (78%)
+  median IoU            0.870   IQR [0.665, 0.919]
+  area ratio (mine/FEDS) median  1.12x   IQR [1.05, 1.24]
+  total matched area        4225 vs     3638 km2  (1.16x)
+
+--- overall ---
+  mean recall on >=1 km2 fires : 66.7%
+  mean median IoU              : 0.790
+  mean area ratio              : 1.22x
