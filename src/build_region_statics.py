@@ -43,14 +43,15 @@ def export(name, spec, bb, size, outdir):
     return np.where(valid, arr, 0.0).astype(np.float32), valid
 
 
-def main(region: str = "CA") -> None:
-    xc, yc, lon, lat = build_grid(region)
-    bb = (xc[0] - GRID_RES_M/2, yc[-1] - GRID_RES_M/2,
-          xc[-1] + GRID_RES_M/2, yc[0] + GRID_RES_M/2)
+def main(region: str = "CA", res_m: float = None) -> None:
+    res = float(res_m) if res_m else GRID_RES_M
+    xc, yc, lon, lat = build_grid(region, res)
+    bb = (xc[0] - res/2, yc[-1] - res/2,
+          xc[-1] + res/2, yc[0] + res/2)
     size = (len(xc), len(yc))
-    print(f"{region}: grid {len(yc)} x {len(xc)} @ 5 km EPSG:5070")
+    print(f"{region}: grid {len(yc)} x {len(xc)} @ {res/1000:g} km EPSG:5070")
 
-    outdir = f"data/statics/{region}"
+    outdir = f"data/statics/{region}_{res/1000:g}km"
     os.makedirs(outdir, exist_ok=True)
     ch = np.zeros((16, len(yc), len(xc)), dtype=np.float32)
     valids = []
@@ -61,8 +62,7 @@ def main(region: str = "CA") -> None:
 
     # population by sum (extensive quantity)
     dst = np.zeros((len(yc), len(xc)), dtype=np.float64)
-    tr = rasterio.transform.from_origin(xc[0]-GRID_RES_M/2, yc[0]+GRID_RES_M/2,
-                                        GRID_RES_M, GRID_RES_M)
+    tr = rasterio.transform.from_origin(xc[0]-res/2, yc[0]+res/2, res, res)
     with rasterio.open(LANDSCAN) as ds:
         reproject(source=rasterio.band(ds, 1), destination=dst,
                   src_transform=ds.transform, src_crs=ds.crs, src_nodata=ds.nodata,
@@ -75,7 +75,7 @@ def main(region: str = "CA") -> None:
     ch[10] = 1.0
     ch[11] = np.mean(valids, axis=0)
 
-    out = f"out/{region}_statics.npz"
+    out = f"out/{region}_statics_{res/1000:g}km.npz" if res != GRID_RES_M else f"out/{region}_statics.npz"
     np.savez_compressed(out, channels=ch, x=xc, y=yc, lon=lon, lat=lat)
     print(f"\nwrote {out}")
 

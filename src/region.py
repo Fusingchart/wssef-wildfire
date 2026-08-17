@@ -19,23 +19,30 @@ REGIONS = {
 }
 
 
-def build_grid(region: str = "WA"):
-    """Return (xc, yc, lon, lat) for the region's 5 km EPSG:5070 grid."""
+def build_grid(region: str = "WA", res_m: float | None = None):
+    """Return (xc, yc, lon, lat) for the region's EPSG:5070 grid.
+
+    res_m defaults to GRID_RES_M (5 km, the WILDFIRE-FM contract). The spread
+    model uses 1 km: 5 km is too coarse for a 12-hour step (most steps show no
+    movement at all), while VIIRS-native 375 m gives ~1.4M cells per timestep
+    for precision the 12-hour step cannot use.
+    """
     from pyproj import Transformer
 
+    res = res_m or GRID_RES_M
     r = REGIONS[region]
     fwd = Transformer.from_crs("EPSG:4326", CRS_TARGET, always_xy=True)
     cl = [r["lon"][0], r["lon"][1], r["lon"][0], r["lon"][1]]
     ca = [r["lat"][0], r["lat"][0], r["lat"][1], r["lat"][1]]
     xs, ys = fwd.transform(cl, ca)
 
-    x0 = np.floor(min(xs) / GRID_RES_M) * GRID_RES_M
-    x1 = np.ceil(max(xs) / GRID_RES_M) * GRID_RES_M
-    y0 = np.floor(min(ys) / GRID_RES_M) * GRID_RES_M
-    y1 = np.ceil(max(ys) / GRID_RES_M) * GRID_RES_M
+    x0 = np.floor(min(xs) / res) * res
+    x1 = np.ceil(max(xs) / res) * res
+    y0 = np.floor(min(ys) / res) * res
+    y1 = np.ceil(max(ys) / res) * res
 
-    xc = np.arange(x0 + GRID_RES_M / 2, x1, GRID_RES_M)
-    yc = np.arange(y1 - GRID_RES_M / 2, y0, -GRID_RES_M)
+    xc = np.arange(x0 + res / 2, x1, res)
+    yc = np.arange(y1 - res / 2, y0, -res)
     xx, yy = np.meshgrid(xc, yc)
 
     inv = Transformer.from_crs(CRS_TARGET, "EPSG:4326", always_xy=True)

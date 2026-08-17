@@ -1,0 +1,113 @@
+"""Dataset and splits for next-step fire spread.
+
+The split is the part most likely to produce a false result. Tiles from the
+same fire at adjacent 12-hour steps share terrain, fuels, and most of the fire
+mask -- a random tile split puts step t in train and t+1 in test, and a model
+scores brilliantly by memorising. Splits here are strictly by SEASON
+(leave-one-year-out), which is what WildfireSpreadTS uses and which makes that
+leak impossible.
+
+Normalisation statistics are computed from the training fold only. Computing
+them over the whole dataset leaks test distribution into training -- a subtle
+inflation that is very hard to detect after the fact.
+"""
+from __future__ import annotations
+
+import glob
+import os
+import re
+
+import numpy as np
+import torch
+from torch.utils.data import Dataset
+
+TILE_DIR = "data/spread_tiles"
+PREV_FIRE_CH = 10          # channel index of the previous fire mask
+N_CH = 17
+
+# Channels that are already 0/1 or bounded and should not be standardised.
+NO_NORM = {PREV_FIRE_CH, 15, 16}      # fire mask, aspect sin, aspect cos
+
+
+def tile_year(path: str) -> int:
+    m = re.match(r"(\d{4})_", os.path.basename(path))
+    return int(m.group(1)) if m else -1
+
+
+def list_tiles(tile_dir: str = TILE_DIR) -> list[str]:
+    return sorted(glob.glob(f"{tile_dir}/*.npz"))
+
+
+def year_split(tiles: list[str], test_year: int, val_year: int | None = None):
+    """Leave-one-year-out. val_year defaults to the season before test_year."""
+    years = sorted({tile_year(t) for t in tiles})
+    if val_year is None:
+        earlier = [y for y in years if y != test_year]
+        val_year = max(earlier) if test_year == min(years) else \
+            max([y for y in earlier if y < test_year] or earlier)
+    train = [t for t in tiles if tile_year(t) not in (test_year, val_year)]
+    val = [t for t in tiles if tile_year(t) == val_year]
+    test = [t for t in tiles if tile_year(t) == test_year]
+    return train, val, test, val_year
+
+
+def compute_norm(train_tiles: list[str], max_tiles: int = 800) -> dict:
+    """Per-channel mean/std from the TRAINING fold only."""
+    rng = np.random.default_rng(0)
+    sel = train_tiles if len(train_tiles) <= max_tiles else \
+        list(rng.choice(train_tiles, max_tiles, replace=False))
+    s = np.zeros(N_CH); ss = np.zeros(N_CH); n = 0
+    for f in sel:
+        x = np.load(f)["x"].astype(np.float64)
+        s += x.sum(axis=(1, 2))
+        ss += (x ** 2).sum(axis=(1, 2))
+        n += x.shape[1] * x.shape[2]
+    mean = s / n
+    var = np.maximum(ss / n - mean ** 2, 1e-8)
+    std = np.sqrt(var)
+    for c in NO_NORM:
+        mean[c], std[c] = 0.0, 1.0
+    return dict(mean=mean.astype(np.float32), std=std.astype(np.float32))
+
+
+class SpreadTiles(Dataset):
+    def __init__(self, files: list[str], norm: dict, augment: bool = False):
+        self.files = files
+        self.mean = torch.from_numpy(norm["mean"]).view(-1, 1, 1)
+        self.std = torch.from_numpy(norm["std"]).view(-1, 1, 1)
+        self.augment = augment
+
+    def __len__(self):
+        return len(self.files)
+
+    def __getitem__(self, i):
+        d = np.load(self.files[i])
+        x = torch.from_numpy(d["x"].astype(np.float32))
+        y = torch.from_numpy(d["y"].astype(np.float32))[None]
+        x = (x - self.mean) / self.std
+
+        if self.augment:
+            # Flips are safe for the scalar fields, but u10/v10 are vector
+            # components and aspect sin/cos is a direction: flipping the grid
+            # without negating them teaches the model that wind blows the
+            # wrong way. Horizontal flip negates the east-west components.
+            if torch.rand(1).item() < 0.5:
+                x = torch.flip(x, dims=[2]); y = torch.flip(y, dims=[2])
+                x[2] = -x[2]      # u10 (east-west wind)
+                x[15] = -x[15]    # aspect sin (east-west component)
+            if torch.rand(1).item() < 0.5:
+                x = torch.flip(x, dims=[1]); y = torch.flip(y, dims=[1])
+                x[3] = -x[3]      # v10 (north-south wind)
+                x[16] = -x[16]    # aspect cos (north-south component)
+        return x, y
+
+
+def persistence_from_batch(x: torch.Tensor, norm: dict) -> torch.Tensor:
+    """Recover the raw previous-fire mask from a normalised batch."""
+    return (x[:, PREV_FIRE_CH:PREV_FIRE_CH + 1] > 0.5).float()
+
+
+def summarise(tiles: list[str]) -> str:
+    from collections import Counter
+    c = Counter(tile_year(t) for t in tiles)
+    return "  ".join(f"{y}:{n}" for y, n in sorted(c.items()))
