@@ -15,6 +15,7 @@ import time
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 sys.path.insert(0, "src")
@@ -40,11 +41,24 @@ def prf(c):
     return pr, rc, (2 * pr * rc / (pr + rc) if pr + rc else 0.0)
 
 
+def dilate(t, k):
+    return (F.max_pool2d(t, 2 * k + 1, stride=1, padding=k) > 0.5).float()
+
+
 @torch.no_grad()
 def evaluate(model, loader, dev, thresholds=(0.1, 0.3, 0.5, 0.7)):
+    """Score the model and three baselines.
+
+    Plain persistence scores exactly 0 on newly-ignited cells by construction --
+    it copies the previous mask and so can never predict a cell that was not
+    already burning. Beating it there is trivially true for anything, so the
+    honest baseline for spread is DILATED persistence: the previous mask grown
+    by one or two cells, i.e. "fire spreads to its neighbours".
+    """
     model.eval()
     acc = {th: (dict(tp=0, fp=0, fn=0), dict(tp=0, fp=0, fn=0)) for th in thresholds}
-    pers = (dict(tp=0, fp=0, fn=0), dict(tp=0, fp=0, fn=0))
+    base = {n: (dict(tp=0, fp=0, fn=0), dict(tp=0, fp=0, fn=0))
+            for n in ("pers", "dil1", "dil2")}
     for x, y in loader:
         x, y = x.to(dev), y.to(dev)
         prev = (x[:, PREV_FIRE_CH:PREV_FIRE_CH + 1] > 0.5).float()
@@ -53,15 +67,18 @@ def evaluate(model, loader, dev, thresholds=(0.1, 0.3, 0.5, 0.7)):
             a, n = counts((prob >= th).float(), y, prev)
             for k in a:
                 acc[th][0][k] += a[k]; acc[th][1][k] += n[k]
-        a, n = counts(prev, y, prev)
-        for k in a:
-            pers[0][k] += a[k]; pers[1][k] += n[k]
-    best = max(thresholds, key=lambda th: prf(acc[th][0])[2])
+        for nm, pred in (("pers", prev), ("dil1", dilate(prev, 1)), ("dil2", dilate(prev, 2))):
+            a, n = counts(pred, y, prev)
+            for k in a:
+                base[nm][0][k] += a[k]; base[nm][1][k] += n[k]
+    best = max(thresholds, key=lambda th: prf(acc[th][1])[2])   # select on NEW-cell F1
     return dict(
         best_thr=best,
         model_all=prf(acc[best][0]), model_new=prf(acc[best][1]),
-        pers_all=prf(pers[0]), pers_new=prf(pers[1]),
-        by_thr={th: prf(acc[th][0])[2] for th in thresholds})
+        pers_all=prf(base["pers"][0]), pers_new=prf(base["pers"][1]),
+        dil1_all=prf(base["dil1"][0]), dil1_new=prf(base["dil1"][1]),
+        dil2_all=prf(base["dil2"][0]), dil2_new=prf(base["dil2"][1]),
+        by_thr={th: prf(acc[th][1])[2] for th in thresholds})
 
 
 def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/folds"):
@@ -113,13 +130,16 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
     print(f"  === test {test_year} (val {val_year}) ===")
     print(f"    {'':<12}{'precision':>11}{'recall':>9}{'F1':>9}")
     for lbl, k in (("model all", "model_all"), ("persist all", "pers_all"),
-                   ("model NEW", "model_new"), ("persist NEW", "pers_new")):
+                   ("dilate1 all", "dil1_all"),
+                   ("model NEW", "model_new"), ("persist NEW", "pers_new"),
+                   ("dilate1 NEW", "dil1_new"), ("dilate2 NEW", "dil2_new")):
         p, r, f = res[k]
         print(f"    {lbl:<12}{p:>11.4f}{r:>9.4f}{f:>9.4f}")
     return dict(test_year=test_year, val_year=val_year,
-                n_train=len(train_f), n_test=len(test_f), **{
-                    k: list(res[k]) for k in ("model_all", "model_new",
-                                              "pers_all", "pers_new")},
+                n_train=len(train_f), n_test=len(test_f),
+                **{k: list(res[k]) for k in
+                   ("model_all", "model_new", "pers_all", "pers_new",
+                    "dil1_all", "dil1_new", "dil2_all", "dil2_new")},
                 best_thr=res["best_thr"])
 
 
@@ -142,12 +162,17 @@ def main(*years):
             json.dump(out, open("out/spread_folds.json", "w"), indent=2)
     if out:
         print("\n--- across folds ---")
-        for k, lbl in (("model_new", "model  NEW-cell F1"),
-                       ("pers_new", "persist NEW-cell F1"),
-                       ("model_all", "model  overall F1"),
-                       ("pers_all", "persist overall F1")):
+        for k, lbl in (("model_new", "model   NEW-cell F1"),
+                       ("dil1_new", "dilate1 NEW-cell F1"),
+                       ("dil2_new", "dilate2 NEW-cell F1"),
+                       ("model_all", "model   overall F1"),
+                       ("pers_all", "persist overall F1"),
+                       ("dil1_all", "dilate1 overall F1")):
             v = [r[k][2] for r in out]
-            print(f"  {lbl:<22} mean {np.mean(v):.4f}  median {np.median(v):.4f}")
+            print(f"  {lbl:<22} mean {np.mean(v):.4f}  median {np.median(v):.4f}"
+                  f"  min {np.min(v):.4f}  max {np.max(v):.4f}")
+        wins = sum(1 for r in out if r["model_new"][2] > r["dil1_new"][2])
+        print(f"\n  model beats dilate1 on NEW-cell F1 in {wins}/{len(out)} folds")
 
 
 if __name__ == "__main__":

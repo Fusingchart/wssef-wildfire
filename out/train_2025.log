@@ -1,0 +1,21 @@
+3,028 tiles  |  2018:464  2019:77  2020:329  2021:708  2022:578  2023:211  2024:185  2025:476
+ device mps
+
+    ep  0  loss 0.6433  val new-F1 0.2097  (best 0.2097)
+    ep  5  loss 0.3810  val new-F1 0.2154  (best 0.2190)
+    ep 10  loss 0.3557  val new-F1 0.1983  (best 0.2275)
+    ep 15  loss 0.3423  val new-F1 0.2425  (best 0.2425)
+    ep 20  loss 0.3335  val new-F1 0.2399  (best 0.2500)
+    ep 24  loss 0.3302  val new-F1 0.2479  (best 0.2543)
+  === test 2025 (val 2024) ===
+                  precision   recall       F1
+    model all        0.4863   0.6479   0.5556
+    persist all      0.5625   0.5778   0.5700
+    model NEW        0.2442   0.2023   0.2213
+    persist NEW      0.0000   0.0000   0.0000
+
+--- across folds ---
+  model  NEW-cell F1     mean 0.2213  median 0.2213
+  persist NEW-cell F1    mean 0.0000  median 0.0000
+  model  overall F1      mean 0.5556  median 0.5556
+  persist overall F1     mean 0.5700  median 0.5700
