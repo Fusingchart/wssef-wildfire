@@ -540,3 +540,47 @@ fire that runs in all directions at once, and the model — trained mostly on
 calmer seasons — has learned directional spread that does not transfer to
 blow-up events. Upweighting extreme-wind cases in training, or adding an
 explicit wind-regime feature, is the obvious next test.
+
+### 10.1 Ablation: upweighting extreme-wind cases (negative result)
+
+The obvious response to the wind limitation is to show the model more
+extreme-wind cases. This was tested directly: a `WeightedRandomSampler` ramping
+sampling weight from 1x at the training fold's median wind to 5x at its 95th
+percentile, with thresholds taken from the training fold only.
+
+**The experiment is weaker than it first appears, for a reason worth stating.**
+2020 supplies most of the extreme-wind data in the corpus — 10.6% of its tiles
+exceed 10 m/s against 0–5.2% elsewhere. So the 2020 fold, the one needing help,
+trains on the *fewest* high-wind examples of any fold: **53 tiles**. Upweighting
+cannot create examples; it only shows the same 53 more often.
+
+| year | baseline | wind-weighted | Δ |
+|---|---|---|---|
+| 2018 | 0.2261 | 0.2084 | −0.018 |
+| 2019 | 0.2290 | 0.2552 | +0.026 |
+| **2020** | **0.1227** | **0.1697** | **+0.047** |
+| 2021 | 0.2591 | 0.2815 | +0.022 |
+| 2022 | 0.2410 | 0.2192 | −0.022 |
+| 2023 | 0.2814 | 0.2561 | −0.025 |
+| 2024 | 0.2453 | 0.2586 | +0.013 |
+| 2025 | 0.2629 | 0.2597 | −0.003 |
+
+2020 improves by +0.047, the largest single move and in the right direction — so
+the wind signal is at least partly learnable. But across folds it is a wash:
+mean +0.0051, better in 4 of 8, **Wilcoxon p = 0.64**. Gains on four seasons are
+almost exactly cancelled by losses on the other four. Performance was
+redistributed, not added.
+
+**One tempting claim is not made here.** Weighting nominally lifts the model to
+beating dilated persistence in 8/8 folds rather than 7/8 — but 2020's margin is
+0.1697 against 0.1667, a gap of 0.003 on a 329-tile test set. That is a tie, not
+a win, and reporting it as 8/8 would not survive a question about variance.
+
+The difficulty correlation also did not weaken (ρ = +0.738 → +0.833).
+
+**Conclusion: the extreme-wind limitation is not a sampling problem.** Repeated
+exposure to 53 tiles does not teach a wind regime; it trades accuracy between
+seasons. The unweighted model is retained as the headline — simpler, and without
+an arbitrary hyperparameter. Remaining levers are an explicit physical feature
+(a wind-alignment channel encoding whether the fire front faces downwind) or
+more extreme-wind seasons, neither of which resampling can substitute for.

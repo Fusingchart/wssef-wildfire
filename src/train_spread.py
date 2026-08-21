@@ -81,15 +81,44 @@ def evaluate(model, loader, dev, thresholds=(0.1, 0.3, 0.5, 0.7)):
         by_thr={th: prf(acc[th][1])[2] for th in thresholds})
 
 
-def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/folds"):
+def wind_weights(train_f, wmax):
+    """Sampling weights that favour high-wind tiles.
+
+    Thresholds come from the TRAINING fold only -- deriving them over all tiles
+    would leak the test season's wind distribution into training.
+    """
+    import json as _json
+    stats = _json.load(open("out/tile_wind.json"))
+    v = np.array([stats.get(f, 0.0) for f in train_f])
+    lo, hi = np.percentile(v, 50), np.percentile(v, 95)
+    if hi <= lo:
+        return None, (lo, hi, 0)
+    w = 1.0 + (wmax - 1.0) * np.clip((v - lo) / (hi - lo), 0, 1)
+    return w, (lo, hi, int((v > 10).sum()))
+
+
+def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/folds",
+             wind_wmax=1.0, tag=""):
     train_f, val_f, test_f, val_year = year_split(tiles, test_year)
     if not train_f or not test_f:
         print(f"  {test_year}: insufficient data"); return None
     norm = compute_norm(train_f)
 
+    sampler = None
+    if wind_wmax > 1.0:
+        from torch.utils.data import WeightedRandomSampler
+        w, (lo, hi, nhi) = wind_weights(train_f, wind_wmax)
+        if w is not None:
+            sampler = WeightedRandomSampler(torch.as_tensor(w, dtype=torch.double),
+                                            num_samples=len(train_f), replacement=True)
+            print(f"    wind sampling: lo={lo:.1f} hi={hi:.1f} m/s, "
+                  f"wmax={wind_wmax}, {nhi} tiles >10 m/s in train", flush=True)
+
     dl = lambda fs, sh, aug: DataLoader(SpreadTiles(fs, norm, augment=aug),
                                         batch_size=bs, shuffle=sh, num_workers=0)
-    tr, va, te = dl(train_f, True, True), dl(val_f, False, False), dl(test_f, False, False)
+    tr = DataLoader(SpreadTiles(train_f, norm, augment=True), batch_size=bs,
+                    sampler=sampler, shuffle=(sampler is None), num_workers=0)
+    va, te = dl(val_f, False, False), dl(test_f, False, False)
 
     model = SpreadUNet().to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
@@ -125,7 +154,7 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
     model.load_state_dict(best_state)
     res = evaluate(model, te, dev)
     os.makedirs(out_dir, exist_ok=True)
-    torch.save(best_state, f"{out_dir}/spread_test{test_year}.pt")
+    torch.save(best_state, f"{out_dir}/spread_test{test_year}{tag}.pt")
 
     print(f"  === test {test_year} (val {val_year}) ===")
     print(f"    {'':<12}{'precision':>11}{'recall':>9}{'F1':>9}")
@@ -143,7 +172,14 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
                 best_thr=res["best_thr"])
 
 
-def main(*years):
+def main(*args):
+    args = list(args)
+    wind_wmax, tag, results = 1.0, "", "out/spread_folds.json"
+    if args and args[0].startswith("--wind="):
+        wind_wmax = float(args.pop(0).split("=")[1])
+        tag = f"_wind{wind_wmax:g}"
+        results = f"out/spread_folds_wind{wind_wmax:g}.json"
+    years = args
     tiles = list_tiles()
     if not tiles:
         raise SystemExit("no tiles yet")
@@ -155,11 +191,11 @@ def main(*years):
     out = []
     for ty in years:
         t0 = time.time()
-        r = run_fold(ty, tiles, dev)
+        r = run_fold(ty, tiles, dev, wind_wmax=wind_wmax, tag=tag)
         if r:
             r["minutes"] = round((time.time() - t0) / 60, 1)
             out.append(r)
-            json.dump(out, open("out/spread_folds.json", "w"), indent=2)
+            json.dump(out, open(results, "w"), indent=2)
     if out:
         print("\n--- across folds ---")
         for k, lbl in (("model_new", "model   NEW-cell F1"),

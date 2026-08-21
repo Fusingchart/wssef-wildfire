@@ -1,0 +1,133 @@
+3,028 tiles  |  2018:464  2019:77  2020:329  2021:708  2022:578  2023:211  2024:185  2025:476
+ device mps
+
+    wind sampling: lo=4.8 hi=9.1 m/s, wmax=5.0, 60 tiles >10 m/s in train
+    ep  0  loss 0.7462  val new-F1 0.2028  (best 0.2028)
+    ep  5  loss 0.4111  val new-F1 0.2453  (best 0.2453)
+    ep 10  loss 0.3646  val new-F1 0.2406  (best 0.2601)
+    early stop at epoch 14
+  === test 2018 (val 2025) ===
+                  precision   recall       F1
+    model all        0.3376   0.6353   0.4409
+    persist all      0.4324   0.5169   0.4709
+    dilate1 all      0.2031   0.8112   0.3249
+    model NEW        0.1741   0.2597   0.2084
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1052   0.6093   0.1794
+    dilate2 NEW      0.0620   0.7695   0.1148
+    wind sampling: lo=4.7 hi=9.0 m/s, wmax=5.0, 67 tiles >10 m/s in train
+    ep  0  loss 0.6569  val new-F1 0.1763  (best 0.1763)
+    ep  5  loss 0.3896  val new-F1 0.1891  (best 0.2087)
+    ep 10  loss 0.3509  val new-F1 0.1822  (best 0.2251)
+    ep 15  loss 0.3378  val new-F1 0.2155  (best 0.2309)
+    early stop at epoch 19
+  === test 2019 (val 2018) ===
+                  precision   recall       F1
+    model all        0.3376   0.6760   0.4503
+    persist all      0.4635   0.4919   0.4773
+    dilate1 all      0.2249   0.7513   0.3461
+    model NEW        0.1957   0.3665   0.2552
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1138   0.5106   0.1861
+    dilate2 NEW      0.0616   0.6271   0.1121
+    wind sampling: lo=4.8 hi=8.8 m/s, wmax=5.0, 53 tiles >10 m/s in train
+    ep  0  loss 0.5348  val new-F1 0.2502  (best 0.2502)
+    ep  5  loss 0.3606  val new-F1 0.2228  (best 0.2509)
+    ep 10  loss 0.3386  val new-F1 0.1875  (best 0.2509)
+    early stop at epoch 11
+  === test 2020 (val 2019) ===
+                  precision   recall       F1
+    model all        0.1997   0.5174   0.2881
+    persist all      0.2676   0.3641   0.3085
+    dilate1 all      0.1631   0.6208   0.2584
+    model NEW        0.1272   0.2547   0.1697
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1050   0.4037   0.1667
+    dilate2 NEW      0.0702   0.5429   0.1243
+    wind sampling: lo=4.8 hi=8.8 m/s, wmax=5.0, 45 tiles >10 m/s in train
+    ep  0  loss 0.5416  val new-F1 0.1113  (best 0.1113)
+    ep  5  loss 0.3592  val new-F1 0.1536  (best 0.1635)
+    ep 10  loss 0.3396  val new-F1 0.1660  (best 0.1746)
+    ep 15  loss 0.3201  val new-F1 0.1713  (best 0.1775)
+    ep 20  loss 0.3120  val new-F1 0.1766  (best 0.1800)
+    ep 24  loss 0.3061  val new-F1 0.1748  (best 0.1800)
+    early stop at epoch 24
+  === test 2021 (val 2020) ===
+                  precision   recall       F1
+    model all        0.4460   0.6960   0.5436
+    persist all      0.5451   0.5630   0.5539
+    dilate1 all      0.2411   0.8413   0.3748
+    model NEW        0.2535   0.3165   0.2815
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1133   0.6368   0.1923
+    dilate2 NEW      0.0648   0.7842   0.1197
+    wind sampling: lo=4.8 hi=9.8 m/s, wmax=5.0, 76 tiles >10 m/s in train
+    ep  0  loss 0.6977  val new-F1 0.2003  (best 0.2003)
+    ep  5  loss 0.4161  val new-F1 0.2562  (best 0.2651)
+    ep 10  loss 0.3667  val new-F1 0.2508  (best 0.2677)
+    ep 15  loss 0.3464  val new-F1 0.2701  (best 0.2701)
+    ep 20  loss 0.3206  val new-F1 0.2621  (best 0.2701)
+    early stop at epoch 23
+  === test 2022 (val 2021) ===
+                  precision   recall       F1
+    model all        0.3970   0.6252   0.4857
+    persist all      0.5257   0.5103   0.5179
+    dilate1 all      0.2111   0.8164   0.3354
+    model NEW        0.1954   0.2497   0.2192
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1057   0.6250   0.1807
+    dilate2 NEW      0.0550   0.7560   0.1025
+    wind sampling: lo=4.8 hi=9.6 m/s, wmax=5.0, 83 tiles >10 m/s in train
+    ep  0  loss 0.6855  val new-F1 0.1604  (best 0.1604)
+    ep  5  loss 0.3984  val new-F1 0.2261  (best 0.2343)
+    ep 10  loss 0.3719  val new-F1 0.2341  (best 0.2371)
+    ep 15  loss 0.3602  val new-F1 0.2345  (best 0.2389)
+    early stop at epoch 19
+  === test 2023 (val 2022) ===
+                  precision   recall       F1
+    model all        0.3841   0.6669   0.4874
+    persist all      0.4820   0.5282   0.5040
+    dilate1 all      0.2098   0.8360   0.3354
+    model NEW        0.2184   0.3094   0.2561
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1065   0.6523   0.1832
+    dilate2 NEW      0.0539   0.7897   0.1009
+    wind sampling: lo=4.8 hi=9.4 m/s, wmax=5.0, 87 tiles >10 m/s in train
+    ep  0  loss 0.6495  val new-F1 0.2156  (best 0.2156)
+    ep  5  loss 0.3842  val new-F1 0.2479  (best 0.2542)
+    ep 10  loss 0.3732  val new-F1 0.2736  (best 0.2736)
+    ep 15  loss 0.3557  val new-F1 0.2225  (best 0.2736)
+    early stop at epoch 18
+  === test 2024 (val 2023) ===
+                  precision   recall       F1
+    model all        0.4219   0.7306   0.5349
+    persist all      0.5700   0.5884   0.5790
+    dilate1 all      0.2146   0.8664   0.3440
+    model NEW        0.2037   0.3538   0.2586
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.0925   0.6755   0.1628
+    dilate2 NEW      0.0466   0.8140   0.0882
+    wind sampling: lo=4.9 hi=9.5 m/s, wmax=5.0, 81 tiles >10 m/s in train
+    ep  0  loss 0.6897  val new-F1 0.1993  (best 0.1993)
+    ep  5  loss 0.4008  val new-F1 0.2397  (best 0.2722)
+    ep 10  loss 0.3683  val new-F1 0.2506  (best 0.2722)
+    early stop at epoch 12
+  === test 2025 (val 2024) ===
+                  precision   recall       F1
+    model all        0.4346   0.7012   0.5366
+    persist all      0.5625   0.5778   0.5700
+    dilate1 all      0.2445   0.8462   0.3794
+    model NEW        0.2179   0.3213   0.2597
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1103   0.6357   0.1880
+    dilate2 NEW      0.0599   0.7620   0.1110
+
+--- across folds ---
+  model   NEW-cell F1    mean 0.2385  median 0.2556  min 0.1697  max 0.2815
+  dilate1 NEW-cell F1    mean 0.1799  median 0.1820  min 0.1628  max 0.1923
+  dilate2 NEW-cell F1    mean 0.1092  median 0.1116  min 0.0882  max 0.1243
+  model   overall F1     mean 0.4710  median 0.4865  min 0.2881  max 0.5436
+  persist overall F1     mean 0.4977  median 0.5110  min 0.3085  max 0.5790
+  dilate1 overall F1     mean 0.3373  median 0.3397  min 0.2584  max 0.3794
+
+  model beats dilate1 on NEW-cell F1 in 8/8 folds
