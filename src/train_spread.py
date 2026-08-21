@@ -46,7 +46,7 @@ def dilate(t, k):
 
 
 @torch.no_grad()
-def evaluate(model, loader, dev, thresholds=(0.1, 0.3, 0.5, 0.7)):
+def evaluate(model, loader, dev, thresholds=(0.1, 0.3, 0.5, 0.7), fixed_thr=None):
     """Score the model and three baselines.
 
     Plain persistence scores exactly 0 on newly-ignited cells by construction --
@@ -71,7 +71,12 @@ def evaluate(model, loader, dev, thresholds=(0.1, 0.3, 0.5, 0.7)):
             a, n = counts(pred, y, prev)
             for k in a:
                 base[nm][0][k] += a[k]; base[nm][1][k] += n[k]
-    best = max(thresholds, key=lambda th: prf(acc[th][1])[2])   # select on NEW-cell F1
+    best = fixed_thr if fixed_thr is not None else \
+        max(thresholds, key=lambda th: prf(acc[th][1])[2])   # select on NEW-cell F1
+    # NOTE: when this is called on the TEST loader, `best` is chosen on test
+    # data -- threshold tuning on the reported set. run_fold now passes an
+    # externally chosen threshold via `fixed_thr` for test scoring. See
+    # docs/AUDIT.md finding 1.
     return dict(
         best_thr=best,
         model_all=prf(acc[best][0]), model_new=prf(acc[best][1]),
@@ -98,7 +103,12 @@ def wind_weights(train_f, wmax):
 
 
 def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/folds",
-             wind_wmax=1.0, tag=""):
+             wind_wmax=1.0, tag="", seed=0):
+    # Seed everything that touches model init, shuffling, and augmentation.
+    # Results reported before 17 Aug 2026 were run WITHOUT this and are
+    # therefore single-draw and not exactly reproducible.
+    torch.manual_seed(seed)
+    np.random.seed(seed)
     train_f, val_f, test_f, val_year = year_split(tiles, test_year)
     if not train_f or not test_f:
         print(f"  {test_year}: insufficient data"); return None
@@ -152,7 +162,9 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
             print(f"    early stop at epoch {ep}"); break
 
     model.load_state_dict(best_state)
-    res = evaluate(model, te, dev)
+    # Choose the operating threshold on VALIDATION, then apply it to test.
+    vres = evaluate(model, va, dev)
+    res = evaluate(model, te, dev, fixed_thr=vres["best_thr"])
     os.makedirs(out_dir, exist_ok=True)
     torch.save(best_state, f"{out_dir}/spread_test{test_year}{tag}.pt")
 

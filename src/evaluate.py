@@ -27,13 +27,24 @@ def score(pred: np.ndarray, obs: np.ndarray, rule: str, radius: int = 2) -> dict
         fp = int((pred & ~obs).sum())
         fn = int((~pred & obs).sum())
     else:
-        obs_d = binary_dilation(obs, disk(radius))
-        pred_d = binary_dilation(pred, disk(radius))
-        tp_p = int((pred & obs_d).sum())          # predictions near an obs
-        caught = int((obs & pred_d).sum())        # obs near a prediction
+        # Standard neighbourhood ("fuzzy") verification: precision is counted on
+        # the prediction side, recall on the observation side. An earlier version
+        # set tp = min/max of the two directional counts and then divided by
+        # denominators taken from the other side, which is not internally
+        # consistent -- under the old union rule tp+fn could exceed the number of
+        # observed cells, so recall was measured against the wrong basis.
+        r = radius if rule == "tolerated" else radius * 2
+        obs_d = binary_dilation(obs, disk(r))
+        pred_d = binary_dilation(pred, disk(r))
+        tp_p = int((pred & obs_d).sum())      # predictions that land near an obs
         fp = int((pred & ~obs_d).sum())
+        tp_o = int((obs & pred_d).sum())      # observations caught by a prediction
         fn = int((obs & ~pred_d).sum())
-        tp = min(tp_p, caught) if rule == "tolerated" else max(tp_p, caught)
+        tp = tp_p                              # reported tp is the prediction-side count
+        prec = tp_p / (tp_p + fp) if tp_p + fp else 0.0
+        rec = tp_o / (tp_o + fn) if tp_o + fn else 0.0
+        f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
+        return dict(tp=tp, fp=fp, fn=fn, precision=prec, recall=rec, f1=f1)
     prec = tp / (tp + fp) if tp + fp else 0.0
     rec = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
