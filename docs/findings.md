@@ -421,3 +421,122 @@ Checkpoint verified by SHA-256 against the upstream manifest
 - Liu & Mostafavi (2025). *WildfireGenome.* arXiv:2511.11589
 - Chen et al. (2022). *California wildfire spread derived using VIIRS
   observations and an object-based tracking system.* Scientific Data
+
+---
+
+# Part 2 — A spread model that conditions on fire state
+
+Part 1 found that WILDFIRE-FM is beaten by trivial persistence, and diagnosed
+why: it receives **no prior fire state**, so it emits a near-static
+population-shaped prior instead of tracking fire. Part 2 tests the implied fix
+by building a model that does condition on fire state.
+
+## 9. Dataset
+
+A Washington fire progression dataset, 2018–2025, built from VIIRS 375 m
+detections by object-based tracking following Chen et al. (2022) — the method
+underlying NASA's FEDS.
+
+**FEDS covers Washington for 2018–2021; its archive stops there and the
+near-real-time feed resumes only in 2026. Querying its OGC API directly, 2022
+through 2025 returns zero records CONUS-wide.** That four-year national gap is
+what this dataset fills.
+
+| | fires | snapshots | acres | largest |
+|---|---|---|---|---|
+| 2018 | 336 | 1,136 | 529,486 | 287.6 km² |
+| 2019 | 199 | 373 | 139,144 | 191.2 |
+| 2020 | 234 | 655 | 742,048 | 628.1 |
+| 2021 | 229 | 1,360 | 900,692 | 501.3 |
+| **2022** | 207 | 933 | 388,516 | 670.3 |
+| **2023** | 235 | 555 | 189,161 | 156.8 |
+| **2024** | 178 | 563 | 107,735 | 74.0 |
+| **2025** | 221 | 885 | 342,715 | 193.9 |
+
+Bold years are the gap. Season ranking matches reality — 2020 and 2021 largest,
+2024 quietest — which the tracker could not have got right by accident.
+
+**Validated against FEDS on the 2018–2021 overlap**, with tracker parameters
+calibrated by grid search on 2020–2021 and 2018–2019 held out:
+
+| | recall on ≥1 km² | median IoU | area ratio |
+|---|---|---|---|
+| before calibration | 87.3% | 0.793 | 1.23× |
+| **after** | **91.4%** | **0.906** | **0.99×** |
+
+Held-out years match the tuned ones (2018: 86.8% / 0.808; 2019: 94.1% / 0.937),
+so this is generalisation rather than an overfit. The first grid search put the
+optimum on the lower wall of the search box — a mis-specified box, not a solved
+one — and extending it downward moved the objective 0.7226 → 0.8571 with an
+interior optimum.
+
+Totals run ~0.54× official reported acreage. That is expected: active-fire
+perimeters miss cloud-obscured and low-intensity burning and the interiors of
+large burns. A ratio near 1.0 would be suspicious.
+
+## 10. Spread model
+
+3,028 tiles of 64 × 64 km at 1 km resolution, 17 channels: ten HRRR fields,
+**the previous fire mask**, fuel model, canopy, elevation, slope, and aspect as
+sin/cos. Input is the fire mask over (t−12 h, t]; target is the mask over
+(t, t+12 h].
+
+U-Net, 7.77 M parameters, weighted BCE plus soft Dice for the ~1% positive rate.
+**Leave-one-season-out cross-validation** — tiles from the same fire at adjacent
+steps share terrain, fuels and most of the mask, so a random tile split would
+let a model score by memorising. Normalisation statistics come from the training
+fold alone.
+
+### Why new-cell F1 is the metric
+
+Persistence captures **56.5%** of the next-step target for free, so overall F1
+is dominated by what copying already achieves. But plain persistence scores
+**exactly 0** on newly-ignited cells *by construction* — it cannot predict a
+cell that was not already burning, so beating it there is trivially true.
+
+The honest baseline for spread is **dilated persistence**: the previous mask
+grown by one cell, i.e. "fire spreads to its neighbours".
+
+### Results, 8 folds
+
+| | mean | median | min | max |
+|---|---|---|---|---|
+| **model, NEW-cell F1** | **0.2335** | 0.2432 | 0.1227 | 0.2814 |
+| dilate×1, NEW-cell F1 | 0.1799 | 0.1820 | 0.1628 | 0.1923 |
+| dilate×2, NEW-cell F1 | 0.1092 | 0.1116 | 0.0882 | 0.1243 |
+| model, overall F1 | 0.4672 | 0.4874 | 0.2996 | 0.5430 |
+| persistence, overall F1 | 0.4977 | 0.5110 | 0.3085 | 0.5790 |
+
+**The model beats dilated persistence on new-cell F1 in 7 of 8 folds**, mean
+margin +0.0536 (~30% relative), Wilcoxon signed-rank **p = 0.023**.
+
+It wins on *precision*, which is the mechanistic point: dilation floods every
+neighbouring cell for recall 0.64 at precision 0.11, while the model takes
+recall 0.31 at precision 0.18 — 59% higher. It is choosing directions rather
+than spreading uniformly.
+
+**Persistence still wins overall F1 and always will.** Most of the target is
+already-burning cells and copying them is unbeatable. The claim is *beats
+persistence at predicting where fire spreads next*, not *beats persistence*.
+
+### Limitation: it helps least when it would matter most
+
+2020 is the only losing fold (0.1227 vs 0.1667). It is also the hardest year
+for every method — persistence scores 0.3085 there against 0.5247 elsewhere,
+41% worse — because the Labor Day windstorm drove explosive overnight growth
+that makes the previous mask a poor guide.
+
+Two correlations across the eight folds point the same way:
+
+| | ρ | p |
+|---|---|---|
+| year difficulty vs model margin | **+0.738** | 0.037 |
+| p95 wind speed vs model margin | −0.690 | 0.058 |
+
+**The model's advantage is largest in ordinary conditions and vanishes under
+extreme wind.** With n = 8 this is suggestive rather than settled, but it is the
+operationally important direction: blunt dilation is a better description of
+fire that runs in all directions at once, and the model — trained mostly on
+calmer seasons — has learned directional spread that does not transfer to
+blow-up events. Upweighting extreme-wind cases in training, or adding an
+explicit wind-regime feature, is the obvious next test.
