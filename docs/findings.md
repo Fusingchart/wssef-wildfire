@@ -144,8 +144,11 @@ Under each matching rule:
 
 | | exact | tolerated | union |
 |---|---|---|---|
-| WILDFIRE-FM (p ≥ 0.1) | 0.00129 | 0.00173 | 0.01041 |
-| Persistence | 0.45399 | 0.56674 | 0.63508 |
+| WILDFIRE-FM (p ≥ 0.1) | 0.00129 | 0.01041 | 0.03218 |
+| Persistence | 0.45399 | 0.60434 | 0.62562 |
+
+*Tolerated/union corrected 17 Aug 2026 — see `AUDIT.md` finding 2. Exact
+matching, which carries every headline claim, is unchanged.*
 
 Wilcoxon signed-rank on paired per-timestep F1: **p = 1.3 × 10⁻³⁵** (exact),
 7.9 × 10⁻³⁶ (tolerated, union). The model wins on 68 of 301 forecast times.
@@ -499,16 +502,25 @@ grown by one cell, i.e. "fire spreads to its neighbours".
 
 ### Results, 8 folds
 
+*Corrected 17 Aug 2026 — see `AUDIT.md` finding 1. The originally reported
+numbers used an operating threshold selected on the test set; these use a
+threshold selected on validation.*
+
 | | mean | median | min | max |
 |---|---|---|---|---|
-| **model, NEW-cell F1** | **0.2335** | 0.2432 | 0.1227 | 0.2814 |
+| **model, NEW-cell F1** | **0.2269** | 0.2334 | 0.1227 | 0.2720 |
 | dilate×1, NEW-cell F1 | 0.1799 | 0.1820 | 0.1628 | 0.1923 |
 | dilate×2, NEW-cell F1 | 0.1092 | 0.1116 | 0.0882 | 0.1243 |
 | model, overall F1 | 0.4672 | 0.4874 | 0.2996 | 0.5430 |
 | persistence, overall F1 | 0.4977 | 0.5110 | 0.3085 | 0.5790 |
 
 **The model beats dilated persistence on new-cell F1 in 7 of 8 folds**, mean
-margin +0.0536 (~30% relative), Wilcoxon signed-rank **p = 0.023**.
+margin +0.0470 (~26% relative), Wilcoxon signed-rank **p = 0.039**.
+
+Note that with n = 8 the smallest attainable two-sided Wilcoxon p is 0.0078, so
+no fold-level test here can survive correction for the seven tests reported
+across this project (Bonferroni alpha 0.0071). Part 1's claims do survive;
+Part 2's are nominal. See `AUDIT.md` finding 4.
 
 It wins on *precision*, which is the mechanistic point: dilation floods every
 neighbouring cell for recall 0.64 at precision 0.11, while the model takes
