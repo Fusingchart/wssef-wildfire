@@ -61,6 +61,62 @@ Persistence still dominates by 19x (union) to 352x (exact).
 
 ---
 
+### 10. The wind ablation was scored at test-selected thresholds — CORRECTED
+
+*Found 25 Aug 2026, while building the poster figures. Numbering continues from
+the list below because 3–9 were already assigned; this is the third error found,
+not the tenth.*
+
+Finding 1 fixed threshold selection for the headline model but the wind-weighted
+ablation in §10.1 of `findings.md` was never re-scored. Both arms of that table
+were still using thresholds picked on the test fold.
+
+Re-scoring both arms honestly (`src/audit_threshold.py _wind5`) reverses its one
+positive result:
+
+| | as reported | corrected |
+|---|---|---|
+| 2020 fold | +0.047 | **−0.011** |
+| mean over 8 folds | +0.0051 | **−0.0075** |
+| folds improved | 4 / 8 | **3 / 8** |
+| Wilcoxon p | 0.64 | 0.31 |
+
+The 2020 fold's threshold inflation under wind weighting is **+0.0579**, the
+largest of any fold in this project — the whole apparent gain was the operating
+point being chosen on the data it was scored against. Wind weighting also makes
+the operating point far less stable: validation- and test-selected thresholds
+disagree on 7 of 8 folds, against 3 of 8 unweighted.
+
+Why this matters more than the size of the number: the retracted +0.047 was the
+only evidence offered that the wind signal was partly learnable, and it was
+reported as the "largest single move and in the right direction". The section's
+conclusion — that the limitation is a data problem, not a sampling problem — is
+unchanged and is now better supported. But the reasoning that led there was
+partly wrong, and the writeup now says so.
+
+**Lesson worth carrying:** finding 1 was fixed where it was found and not swept
+for elsewhere. A correction should be applied to every result computed the same
+way, not just the one that prompted it.
+
+### 11. Fold-level correlations were never restated after finding 1 — CORRECTED
+
+Same root cause. The two correlations in §10 were computed from pre-audit
+margins. Restated against validation-threshold margins:
+
+| | as reported | corrected |
+|---|---|---|
+| season high-wind tail vs margin | −0.690 (p 0.058) | **−0.738 (p 0.037)** |
+| season ease vs margin | +0.738 (p 0.037) | **+0.548 (p 0.160)** |
+
+Which of the two is nominally significant swaps. The wind relationship — the one
+the limitation section actually rests on — survives and strengthens; the generic
+"harder years are harder" correlation does not, and is no longer claimed. The
+`p95 of per-tile p95 wind` definition is now stated in the text along with the
+two alternatives that give weaker correlations (−0.43, −0.52), since the choice
+of wind statistic is a researcher degree of freedom.
+
+---
+
 ## Limitations to disclose (not errors)
 
 ### 3. No random seed was set for the reported training runs
@@ -169,5 +225,12 @@ itself is not parameter-independent.
 2. **Re-run California over June–September** to break the season confound (5).
 3. **Rewrite git history** to remove `landscan-global-2024.tif` (85 MB,
    ORNL-licensed) before adding any remote.
-4. **Restate Part 2 numbers** using validation-chosen thresholds throughout (1).
-5. **State the n = 8 multiple-comparison limit explicitly** in the writeup (4).
+4. ~~Restate Part 2 numbers using validation-chosen thresholds throughout (1).~~
+   Done — including the wind ablation and the fold correlations (10, 11).
+5. ~~State the n = 8 multiple-comparison limit explicitly in the writeup (4).~~ Done.
+6. **Sweep for any remaining result computed at a test-selected threshold.**
+   Findings 10 and 11 were both missed the first time because finding 1 was
+   fixed only where it surfaced. `out/spread_folds.json` still holds the
+   superseded test-threshold numbers and is kept only for the audit trail —
+   `src/make_figures.py` reads `out/audit_threshold.json` instead, and says so
+   at the top of the file.

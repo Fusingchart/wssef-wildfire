@@ -467,6 +467,14 @@ calibrated by grid search on 2020–2021 and 2018–2019 held out:
 | before calibration | 87.3% | 0.793 | 1.23× |
 | **after** | **91.4%** | **0.906** | **0.99×** |
 
+Those three are averages over the four seasons. Pooling over the 147 individual
+matched fires instead — which is what `figures/feds_validation.png` plots — gives
+**recall 90.7% (146 of 161 FEDS fires ≥1 km²), median IoU 0.927, median area
+ratio 0.99×, and 92% of fires sized within 2× of FEDS.** The two aggregations
+differ because 2018 contributes 53 FEDS fires and 2019 only 17, so a season
+average gives the small season equal weight. Neither is wrong; the pooled figures
+are quoted on the poster because per-fire is the unit a reader assumes.
+
 Held-out years match the tuned ones (2018: 86.8% / 0.808; 2019: 94.1% / 0.937),
 so this is generalisation rather than an overfit. The first grid search put the
 optimum on the lower wall of the search box — a mis-specified box, not a solved
@@ -542,8 +550,18 @@ Two correlations across the eight folds point the same way:
 
 | | ρ | p |
 |---|---|---|
-| year difficulty vs model margin | **+0.738** | 0.037 |
-| p95 wind speed vs model margin | −0.690 | 0.058 |
+| season high-wind tail vs model margin | **−0.738** | 0.037 |
+| season ease (persistence overall F1) vs model margin | +0.548 | 0.160 |
+
+*Corrected 25 Aug 2026.* Both were originally computed from the pre-audit
+margins (+0.738 for difficulty, −0.690 for wind) and are restated here against
+the validation-threshold margins. The correction changes which one is nominally
+significant: the wind relationship holds, the generic "harder year" one does
+not. "High-wind tail" is the 95th percentile of the per-tile p95 wind within a
+season — the windiest 5% of tiles. That definition is not neutral and is stated
+for that reason: season medians give −0.43 and the fraction of tiles above
+10 m/s gives −0.52. The blow-up tail is what the limitation is about, so the
+tail is what is measured, but a reader should know the choice was made.
 
 **The model's advantage is largest in ordinary conditions and vanishes under
 extreme wind.** With n = 8 this is suggestive rather than settled, but it is the
@@ -566,33 +584,45 @@ exceed 10 m/s against 0–5.2% elsewhere. So the 2020 fold, the one needing help
 trains on the *fewest* high-wind examples of any fold: **53 tiles**. Upweighting
 cannot create examples; it only shows the same 53 more often.
 
-| year | baseline | wind-weighted | Δ |
-|---|---|---|---|
-| 2018 | 0.2261 | 0.2084 | −0.018 |
-| 2019 | 0.2290 | 0.2552 | +0.026 |
-| **2020** | **0.1227** | **0.1697** | **+0.047** |
-| 2021 | 0.2591 | 0.2815 | +0.022 |
-| 2022 | 0.2410 | 0.2192 | −0.022 |
-| 2023 | 0.2814 | 0.2561 | −0.025 |
-| 2024 | 0.2453 | 0.2586 | +0.013 |
-| 2025 | 0.2629 | 0.2597 | −0.003 |
+*Corrected 25 Aug 2026. The numbers first reported here were scored at
+thresholds selected on the test fold, in both arms. Re-scoring both at
+validation-selected thresholds reverses the one encouraging result in the
+table. See `AUDIT.md` finding 10.*
 
-2020 improves by +0.047, the largest single move and in the right direction — so
-the wind signal is at least partly learnable. But across folds it is a wash:
-mean +0.0051, better in 4 of 8, **Wilcoxon p = 0.64**. Gains on four seasons are
-almost exactly cancelled by losses on the other four. Performance was
-redistributed, not added.
+| year | baseline | wind-weighted | Δ | *(as first reported)* |
+|---|---|---|---|---|
+| 2018 | 0.2261 | 0.2046 | −0.022 | *−0.018* |
+| 2019 | 0.2290 | 0.2505 | +0.021 | *+0.026* |
+| **2020** | **0.1227** | **0.1117** | **−0.011** | *+0.047* |
+| 2021 | 0.2278 | 0.2386 | +0.011 | *+0.022* |
+| 2022 | 0.2355 | 0.2041 | −0.031 | *−0.022* |
+| 2023 | 0.2720 | 0.2399 | −0.032 | *−0.025* |
+| 2024 | 0.2413 | 0.2465 | +0.005 | *+0.013* |
+| 2025 | 0.2611 | 0.2597 | −0.001 | *−0.003* |
 
-**One tempting claim is not made here.** Weighting nominally lifts the model to
-beating dilated persistence in 8/8 folds rather than 7/8 — but 2020's margin is
-0.1697 against 0.1667, a gap of 0.003 on a 329-tile test set. That is a tie, not
-a win, and reporting it as 8/8 would not survive a question about variance.
+**Wind upweighting does not help, and it does not rescue 2020.** The mean falls
+from 0.2269 to 0.2194, better in only 3 of 8 folds, Wilcoxon **p = 0.31**.
 
-The difficulty correlation also did not weaken (ρ = +0.738 → +0.833).
+The retracted claim is worth stating plainly, because it was the one number in
+this section that pointed the other way. 2020 appeared to improve by +0.047, and
+that was read as evidence the wind signal is at least partly learnable. It was
+not. Under wind weighting the 2020 fold's threshold inflation is **+0.0579** —
+the largest of any fold anywhere in this project — and the entire apparent gain
+was the operating point being chosen on the data it was then scored against.
+Scored honestly, 2020 gets *worse* by 0.011. Wind weighting also destabilises
+the operating point badly: the validation-selected and test-selected thresholds
+disagree on **7 of 8** folds, against 3 of 8 for the unweighted model.
 
-**Conclusion: the extreme-wind limitation is not a sampling problem.** Repeated
-exposure to 53 tiles does not teach a wind regime; it trades accuracy between
-seasons. The unweighted model is retained as the headline — simpler, and without
-an arbitrary hyperparameter. Remaining levers are an explicit physical feature
-(a wind-alignment channel encoding whether the fire front faces downwind) or
-more extreme-wind seasons, neither of which resampling can substitute for.
+The claim that weighting "nominally lifts the model to 8/8" is withdrawn with
+it. It was declined at the time as too thin to defend; it is now simply false.
+
+**Conclusion, unchanged and better supported than before:** the extreme-wind
+limitation is not a sampling problem. Repeated exposure to 53 tiles does not
+teach a wind regime. The earlier reading — "performance was redistributed, not
+added" — was too generous. Honestly scored, performance was lost.
+
+The unweighted model is retained as the headline — simpler, without an arbitrary
+hyperparameter, and now also better on the metric. Remaining levers are an
+explicit physical feature (a wind-alignment channel encoding whether the fire
+front faces downwind) or more extreme-wind seasons, neither of which resampling
+can substitute for.
