@@ -297,7 +297,7 @@ def fig_wind():
 
     # 2018 and 2019 sit 0.11 m/s apart; nudge their labels apart by hand rather
     # than letting them overprint each other
-    nudge = {2018: (26, 4, "left"), 2019: (-26, -4, "right")}
+    nudge = {2018: (16, 3, "left"), 2019: (-16, -3, "right")}
     for w, m, y in zip(wind, marg, yrs):
         c = FAIL if m < 0 else MODEL
         ax.scatter(w, m, s=110, color=c, edgecolor="white", linewidth=0.8, zorder=3)
