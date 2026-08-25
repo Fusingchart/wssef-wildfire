@@ -75,9 +75,10 @@ not the critique.
 
 ### 4. Methods (~100 words + 1 diagram)
 
-**Needs making: a pipeline diagram.** VIIRS detections → object-based tracking →
-fire progression dataset → 17-channel tiles → U-Net → next-step prediction.
-Boxes and arrows, no code.
+**Figure: `figures/pipeline.png`** — VIIRS detections → object-based tracking →
+fire progression dataset → 17-channel tiles → U-Net → next-step prediction, with
+the four input sources and the FEDS validation branch. It carries the formulation
+line (input window, target window), so no method paragraph is needed.
 
 Text as a compact table, not paragraphs:
 
@@ -94,14 +95,20 @@ Text as a compact table, not paragraphs:
 - **2022–2025 returns zero records CONUS-wide** — a four-year national gap
 - This dataset fills it: 1,839 fires, 6,460 twelve-hourly snapshots
 
-**Needs making: the FEDS validation figure** — recall 91.4%, median IoU 0.906,
-area ratio 0.99x, with held-out years marked. A scatter of tracker area vs FEDS
-area with a 1:1 line would do it in one glance.
+**Figure: `figures/feds_validation.png`** — tracker area vs FEDS area on log-log
+with the 1:1 line and 2× bounds, coloured by season. 147 matched fires, 146 of
+161 FEDS fires ≥1 km² found (90.7%), median IoU 0.927, median area ratio 0.99×,
+92% sized within 2×.
+
+Those are pooled over individual fires. `findings.md` also reports the
+season-averaged versions (91.4% / 0.906) — say pooled if asked, and know why they
+differ: 2018 contributes 53 FEDS fires and 2019 only 17.
 
 ### 6. RESULT — the largest single element on the board
 
-**Needs making: the baseline comparison figure.** Grouped bars, 8 folds, model
-vs dilated persistence on new-cell F1, with the losing fold visibly different.
+**Figure: `figures/folds.png`** — grouped bars, 8 folds, model vs dilated
+persistence on new-cell F1, with 2020 drawn in a different colour and labelled as
+the Labor Day windstorm season. Fold means marked as dashed lines.
 
 The number, large:
 
@@ -127,20 +134,24 @@ The rubric's interview section scores *understanding interpretation and
 limitations*. This panel is not a confession, it is a scored item.
 
 - Fails on 2020 — the Labor Day windstorm season
-- Correlation across folds: **advantage shrinks as conditions get harder**
-  (ρ = +0.74)
-- **Tested the obvious fix**: upweighting extreme-wind cases. Result: 2020
-  improves, everything else degrades, net p = 0.64
+- Correlation across folds: **the advantage shrinks as the season's high-wind
+  tail grows** (ρ = −0.74, p = 0.037)
+- **Tested the obvious fix**: upweighting extreme-wind cases. It does not work
+  — mean drops to 0.219, better in only 3 of 8 seasons, and 2020 itself gets
+  *worse*
 - **Conclusion: it is a data problem, not a sampling problem** — only 53
-  high-wind training tiles exist
+  high-wind training tiles exist to upweight
 
-*Small figure: the wind-margin scatter, 8 points.*
+**Figure: `figures/wind_margin.png`** — 8 points, season high-wind tail vs margin
+over baseline, ρ = −0.74, p = 0.037. 2020 is the only point below zero.
 
 ### 8. Rigour (~50 words) — a section almost no one has
 
 - Splits by **season**, never by tile — adjacent timesteps share the fire mask
 - Normalisation from training fold only
-- Self-audit found and fixed 2 errors, incl. threshold tuning on test (+2.9%)
+- Self-audit found and fixed **3** errors, incl. threshold tuning on test (+2.9%)
+- The third was found *while making these figures*, and **retracted a result that
+  had favoured the project** — the wind fix that appeared to work, didn't
 - **n = 8 cannot survive multiple-comparison correction; stated, not hidden**
 
 ### 9. Next (~40 words)
@@ -188,13 +199,18 @@ That last one is worth more than never having made the mistake.
 
 ## Figures still to make
 
-| figure | status |
-|---|---|
-| `mechanism.png` | exists |
-| wind-margin scatter | exists as data, needs a clean 8-point plot |
-| pipeline diagram | **needs making** |
-| FEDS validation (area 1:1 scatter) | **needs making** |
-| 8-fold baseline comparison bars | **needs making** |
+| figure | file | status |
+|---|---|---|
+| mechanism (Part 1 diagnosis) | `figures/mechanism.png` | done |
+| pipeline diagram | `figures/pipeline.png` | done |
+| FEDS validation scatter | `figures/feds_validation.png` | done |
+| 8-fold baseline comparison | `figures/folds.png` | done |
+| wind-margin scatter | `figures/wind_margin.png` | done |
 
-Three of the five central visuals do not exist yet. They are the poster's
-critical path.
+All five exist. Each is written by `src/make_figures.py`, which reads the result
+files directly — no number in any figure is typed by hand, so re-running it after
+the three-seed replication updates the board rather than requiring a redraw.
+
+PDFs are written alongside the PNGs and are what should go to the printer; they
+are vector, so they stay sharp at poster scale. Each figure is drawn at its
+intended printed size, which is why the type in them looks large on screen.
