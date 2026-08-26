@@ -222,13 +222,15 @@ def fig_feds():
 # --------------------------------------------------------------------------
 # 3. eight-fold comparison
 # --------------------------------------------------------------------------
-def fig_folds():
+def fig_folds(compact=False):
+    """compact=True drops the footnote and shrinks the canvas for the one-pager,
+    where the poster version's small print renders as illegible noise."""
     from scipy.stats import wilcoxon
     yrs, model, dil1, _ = load_folds()
     p = wilcoxon(model, dil1)[1]
     wins = int((model > dil1).sum())
 
-    fig, ax = plt.subplots(figsize=(10.6, 5.8))
+    fig, ax = plt.subplots(figsize=(6.4, 4.0) if compact else (10.6, 5.8))
     x = np.arange(len(yrs)); bw = 0.36
     lose = model < dil1
 
@@ -237,47 +239,57 @@ def fig_folds():
            color=[FAIL if l else MODEL for l in lose],
            label="this model")
 
-    for xi, m, d in zip(x, model, dil1):
-        ax.text(xi + bw / 2, m + 0.006, f"{m:.3f}", ha="center", va="bottom",
-                fontsize=10, weight="bold",
-                color=FAIL if m < d else MODEL)
+    if not compact:
+        for xi, m, d in zip(x, model, dil1):
+            ax.text(xi + bw / 2, m + 0.006, f"{m:.3f}", ha="center", va="bottom",
+                    fontsize=10, weight="bold",
+                    color=FAIL if m < d else MODEL)
 
     # means annotated in a right-hand margin so they never sit on top of a bar
     right = len(yrs) - 1 + 0.62
     ax.axhline(model.mean(), color=MODEL, lw=1.2, ls=(0, (5, 3)), zorder=1)
     ax.axhline(dil1.mean(), color=BASE, lw=1.2, ls=(0, (5, 3)), zorder=1)
     ax.set_xlim(-0.62, right + 1.05)
+    fs = 8.6 if compact else 10.5
     ax.text(right + 0.10, model.mean(), f"mean\n{model.mean():.3f}", ha="left",
-            va="center", fontsize=10.5, color=MODEL, weight="bold", linespacing=1.3)
+            va="center", fontsize=fs, color=MODEL, weight="bold", linespacing=1.3)
     ax.text(right + 0.10, dil1.mean(), f"mean\n{dil1.mean():.3f}", ha="left",
-            va="center", fontsize=10.5, color=MUTED, linespacing=1.3)
+            va="center", fontsize=fs, color=MUTED, linespacing=1.3)
 
     i20 = int(np.where(yrs == 2020)[0][0])
     ax.annotate("2020 — Labor Day\nwindstorm season",
-                xy=(i20 + bw / 2, model[i20]), xytext=(i20 - 0.06, 0.255),
-                ha="center", fontsize=10.4, color=FAIL, weight="bold", linespacing=1.4,
+                xy=(i20 + bw / 2, model[i20]), xytext=(i20 - 0.06, 0.238 if compact else 0.255),
+                ha="center", fontsize=9 if compact else 10.4, color=FAIL,
+                weight="bold", linespacing=1.4,
                 arrowprops=dict(arrowstyle="-|>", color=FAIL, lw=1.2,
                                 connectionstyle="arc3,rad=-0.25"))
 
     ax.set_xticks(x); ax.set_xticklabels([str(y) for y in yrs], fontsize=12)
     ax.set_xlabel("held-out season", fontsize=12.5, labelpad=8)
     ax.set_ylabel("F1 on newly ignited cells", fontsize=12.5)
-    ax.set_ylim(0, 0.315)
-    ax.set_title(f"Beats the baseline on where fire spreads next in {wins} of {len(yrs)} seasons",
-                 fontsize=14, weight="bold", pad=12)
-    ax.legend(frameon=False, fontsize=11, loc="upper left", ncol=2,
-              bbox_to_anchor=(0.0, 1.0))
+    ax.set_ylim(0, 0.29 if compact else 0.315)
+    # In compact mode the surrounding document supplies the caption, so the
+    # in-figure title is dropped and the legend takes its place above the axes.
+    if compact:
+        ax.legend(frameon=False, fontsize=9, loc="lower left", ncol=2,
+                  bbox_to_anchor=(0.0, 1.01), handlelength=1.3, columnspacing=1.4)
+    else:
+        ax.set_title(f"Beats the baseline on where fire spreads next in {wins} of {len(yrs)} seasons",
+                     fontsize=14, weight="bold", pad=12)
+        ax.legend(frameon=False, fontsize=11, loc="upper left", ncol=2,
+                  bbox_to_anchor=(0.0, 1.0))
     ax.grid(axis="y", color=BASE, alpha=0.22, lw=0.8)
     ax.set_axisbelow(True)
 
-    ax.text(0.5, -0.185,
-            f"Leave-one-season-out. Mean margin +{(model-dil1).mean():.4f} "
-            f"(+{100*(model-dil1).mean()/dil1.mean():.0f}% relative), Wilcoxon signed-rank p = {p:.3f}.\n"
-            "Plain persistence scores exactly 0 here by construction, and still wins on "
-            "overall F1 — the claim is about new cells only.",
-            transform=ax.transAxes, ha="center", va="top", fontsize=10.2,
-            color=MUTED, linespacing=1.55)
-    save(fig, "folds")
+    if not compact:
+        ax.text(0.5, -0.185,
+                f"Leave-one-season-out. Mean margin +{(model-dil1).mean():.4f} "
+                f"(+{100*(model-dil1).mean()/dil1.mean():.0f}% relative), Wilcoxon signed-rank p = {p:.3f}.\n"
+                "Plain persistence scores exactly 0 here by construction, and still wins on "
+                "overall F1 — the claim is about new cells only.",
+                transform=ax.transAxes, ha="center", va="top", fontsize=10.2,
+                color=MUTED, linespacing=1.55)
+    save(fig, "folds_compact" if compact else "folds")
 
 
 # --------------------------------------------------------------------------
@@ -328,7 +340,8 @@ def fig_wind():
     save(fig, "wind_margin")
 
 
-FIGS = dict(pipeline=fig_pipeline, feds=fig_feds, folds=fig_folds, wind=fig_wind)
+FIGS = dict(pipeline=fig_pipeline, feds=fig_feds, folds=fig_folds, wind=fig_wind,
+            folds_compact=lambda: fig_folds(compact=True))
 
 if __name__ == "__main__":
     import os

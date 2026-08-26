@@ -1,0 +1,201 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fire spread in Washington — project summary</title>
+<style>
+  @page { size: letter; margin: 0.36in 0.42in; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Charter", "Georgia", serif;
+    font-size: 8.0pt; line-height: 1.30; color: #14202b; margin: 0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  header { border-bottom: 1.5pt solid #14202b; padding-bottom: 4pt; margin-bottom: 6pt; }
+  .titlerow { display: flex; align-items: baseline; justify-content: space-between; gap: 12pt; }
+  h1 { font-size: 1.635em; margin: 0; letter-spacing: -0.2pt; line-height: 1.12; }
+  .who { font-size: 0.904em; text-align: right; color: #4a5a6a; white-space: nowrap; line-height: 1.4; }
+  .sub { font-size: 1.058em; color: #3d4d5c; margin-top: 2.5pt; font-style: italic; }
+  /* Plain balanced two-column flow. Do NOT add a fixed height here: with
+     column-fill:auto it silently CLIPS anything that overflows instead of
+     spilling to page 2, so a too-large font loses content without warning.
+     build_one_pager.sh greps the rendered PDF for sentinels to catch that. */
+  .cols { column-count: 2; column-gap: 0.26in; }
+  h2 {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 0.894em; text-transform: uppercase; letter-spacing: 0.6pt;
+    color: #a03328; margin: 7pt 0 2.5pt; break-after: avoid;
+  }
+  h2:first-child { margin-top: 0; }
+  p { margin: 0 0 3.8pt; orphans: 2; widows: 2; }
+  ul { margin: 0 0 3.8pt; padding-left: 10pt; }
+  li { margin-bottom: 1.6pt; break-inside: avoid; }
+  b, strong { color: #000; }
+  .box {
+    background: #f6f4f0; border-left: 2pt solid #a03328;
+    padding: 4pt 6pt; margin: 0 0 5pt; break-inside: avoid;
+  }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  /* the ask sits full width under both columns: it is unbreakable, and as the
+     last item in a balanced column it forced a second page */
+  .box.wide { margin-top: 6pt; }
+  .box.wide ul { column-count: 2; column-gap: 0.26in; margin-bottom: 0; }
+  .box.wide li { break-inside: avoid; }
+  .head { display: block; font-weight: bold; margin-bottom: 1.5pt; }
+  figure { margin: 3pt 0 4pt; break-inside: avoid; }
+  figure img { width: 78%; display: block; margin: 0 auto; }
+  figcaption { font-size: 0.827em; color: #55636f; margin-top: 1.5pt; line-height: 1.28; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.952em; margin-bottom: 4pt; }
+  td { padding: 0.8pt 0; vertical-align: top; }
+  td.k { color: #4a5a6a; padding-right: 4pt; }
+  footer {
+    border-top: 0.5pt solid #c8d0d8; margin-top: 5pt; padding-top: 3pt;
+    font-size: 0.735em; color: #55636f; line-height: 1.26;
+  }
+</style>
+
+<header>
+  <div class="titlerow">
+    <h1>Predicting where wildfire spreads next in Washington</h1>
+    <div class="who">
+      <b>Rishabh Rao</b><br>rishrao987@gmail.com<br>CSRSEF / WSSEF 2027 · 26 Aug 2026
+    </div>
+  </div>
+  <div class="sub">A published wildfire model fails in Washington for a diagnosable reason.
+    This builds the dataset and the model that don't.</div>
+</header>
+
+<div class="cols">
+
+<h2>The question</h2>
+<p><b>Can a fire-spread model that knows where fire currently is predict where it
+goes next in Washington?</b> A diagnosis motivates the design; the build answers
+it. The build is the project.</p>
+
+<h2>Part 1 — why a new model was needed</h2>
+<p>WILDFIRE-FM (arXiv:2605.18911, May 2026) is described by its authors as the
+first foundation model pretrained for wildfire prediction. The released
+checkpoints are California-only weights by the authors' own
+<span class="num">training_scope.json</span>: a compact U-Net over 16 channels at
+5 km, predicting fire occupancy at 12-hour lead. <b>FIRMS detections are the
+prediction target, not an input</b> — the model gets no prior fire state.</p>
+
+<p>Over <b>301 six-hourly forecast times</b> in the 2025 Washington season,
+pooled across all five released checkpoints:</p>
+<ul>
+  <li>median AUROC <b>0.4537</b>; below chance at <b>58.2%</b> of forecast times</li>
+  <li>beaten <b>298×</b> on pooled F1 by copying the previous fire mask forward</li>
+  <li><b>93.9–97.5%</b> of prediction variance is a <i>fixed spatial map</i>:
+      <b>r = +0.42 to +0.48 with population</b>, <b>+0.009 to +0.034 with
+      observed fire</b></li>
+  <li>ensembling the five checkpoints makes it <i>worse</i> (0.4308) — they share
+      a bias, not independent noise</li>
+  <li>on its <b>own October 2024 California test month</b>: same behaviour but
+      AUROC 0.797 — because <b>California's median land cell holds zero people
+      and never burns</b>, so a population prior scores by ranking empty terrain
+      safe. Washington has no such mass. Persistence still wins <b>43×</b>
+      in-domain, so this is not an out-of-region artifact.</li>
+</ul>
+
+<p class="box"><span class="head">The implication this project acts on</span>
+A model that cannot see where fire <i>is</i> cannot predict where it <i>goes</i>.
+Prior fire state has to be an input.</p>
+
+<h2>Part 2a — a Washington fire progression dataset</h2>
+<p>NASA's FEDS (Chen et al. 2022) gives 12-hourly VIIRS fire perimeters, but
+covers Washington only <b>2018–2021</b> and its near-real-time feed resumes in
+2026: <b>2022–2025 returns zero records CONUS-wide</b>, a four-year national gap.
+This fills it for Washington.</p>
+
+<p>Object-based tracking over VIIRS 375 m detections following Chen et al.:
+DBSCAN clustering (1 km), 12-hour temporal association, alpha-shape perimeters,
+and a persistent-thermal-anomaly filter that removes refineries and mills.
+<b>8 seasons, 2018–2025: 1,839 fires, 6,460 twelve-hourly snapshots.</b></p>
+
+<p><b>Validated against FEDS on the 2018–2021 overlap</b> — tracker parameters
+grid-searched on 2020–2021, 2018–2019 held out and matching:</p>
+<table>
+  <tr><td class="k">matched fires</td><td><b>147</b></td></tr>
+  <tr><td class="k">FEDS fires ≥1 km² found</td><td><b>146 / 161 (90.7%)</b></td></tr>
+  <tr><td class="k">median IoU</td><td><b>0.927</b></td></tr>
+  <tr><td class="k">median area ratio</td><td><b>0.99×</b></td></tr>
+  <tr><td class="k">sized within 2× of FEDS</td><td><b>92%</b></td></tr>
+</table>
+
+
+<h2>Part 2b — the spread model</h2>
+<p>17 channels at 1 km: 10 HRRR weather, <b>the previous fire mask</b>, LANDFIRE
+fuel model and canopy cover, 3DEP elevation, slope and aspect (sin/cos). 3,028
+tiles of 64 × 64 km. A 7.8 M-parameter U-Net, weighted BCE plus soft Dice.<br>
+<b>input:</b> fire mask over (t − 12 h, t] + weather at t + static context
+&nbsp;·&nbsp; <b>target:</b> fire mask over (t, t + 12 h]</p>
+
+
+<p><b>Evaluation.</b> Leave-one-season-out, 8 folds. Splits are by season, never
+by tile — adjacent tiles from one fire share terrain, fuels and most of the mask,
+so a random split leaks. Normalisation from the training fold only; threshold
+chosen on validation.</p>
+
+<p><b>The baseline is dilated persistence.</b> Plain persistence scores exactly
+<b>0</b> on newly ignited cells <i>by construction</i>, so beating it there is
+trivially true. The honest baseline is the previous mask grown by one cell.</p>
+
+
+<figure>
+  <img src="../docs/figures/folds_compact.png" alt="Model vs dilated persistence across eight held-out seasons">
+  <figcaption>Mean margin +0.047 (+26% relative), Wilcoxon signed-rank
+  p = 0.039.</figcaption>
+</figure>
+
+<p>It wins on <b>precision</b>, the mechanistic point: dilation floods every
+neighbour for recall 0.64 at precision 0.11; the model takes recall 0.31 at
+precision <b>0.18</b> — 59% higher. It chooses directions rather than spreading
+uniformly. <b>Plain persistence still wins <i>overall</i> F1 and always will</b>,
+since most of the target is already burning — the claim is specifically about
+where fire spreads next.</p>
+
+<h2>Limitations, stated</h2>
+<ul>
+  <li><b>It fails where it would matter most.</b> 2020 — the Labor Day windstorm
+      season — is the only losing fold. The advantage shrinks as a season's
+      high-wind tail grows (ρ = −0.74, p = 0.037).</li>
+  <li><b>The obvious fix was tested and does not work.</b> Upweighting
+      extreme-wind tiles drops the mean to 0.219 and helps only 3 of 8 seasons;
+      2020 itself gets worse. Only 53 high-wind training tiles exist — a data
+      problem, not a sampling problem.</li>
+  <li><b>n = 8 cannot survive multiple-comparison correction</b> (smallest
+      attainable two-sided Wilcoxon p is 0.0078); Part 2's results are nominal and
+      reported as such. They are also a <b>single seed</b> — a three-seed
+      replication is in progress. Tracker parameters were tuned on 2020–2021,
+      which the dataset also covers.</li>
+  <li>A self-audit found and fixed <b>three errors</b>, including an operating
+      threshold selected on the test fold (+2.9%). The third was found while
+      building figures and <i>retracted a result that had favoured the
+      project</i>.</li>
+</ul>
+
+</div>
+
+<div class="box wide">
+<span class="head">Where I would most value expert input</span>
+<ul>
+  <li><b>VIIRS overpasses.</b> Day and night passes see different fire
+      populations — does building 12-hour targets from raw detections create a
+      systematic artifact?</li>
+  <li><b>Operational meaning.</b> Is 1 km / 12-hour next-step spread something WA
+      fire managers would act on — and is new-cell F1 the right score?</li>
+  <li><b>Target construction.</b> I train on rasterised detections, not the
+      tracker's interpolated perimeters, so the model learns from what was
+      observed. Right call?</li>
+  <li><b>Fuels.</b> Is annual-grass cure state the right addition for eastern
+      Washington shrub-steppe, where static LANDFIRE classes cannot represent
+      curing?</li>
+</ul>
+</div>
+
+<footer>
+<b>Data.</b> VIIRS VNP14IMG (NASA LAADS) · NOAA HRRR · LANDFIRE LF2024 · USGS 3DEP ·
+NASA FEDS · LandScan Global 2024 (ORNL). &nbsp;<b>Prior art.</b> Chen et al. 2022
+(object-based VIIRS tracking, the method followed here); FireSenseNet, Apr 2026
+(persistence dominance and wind-as-noise — published first, cited as prior art, not
+claimed here); WildfireSpreadTS (leave-one-season-out protocol).
+&nbsp;<b>Full writeup and code on request.</b>
+</footer>
