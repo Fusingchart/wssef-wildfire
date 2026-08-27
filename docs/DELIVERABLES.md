@@ -180,6 +180,34 @@ currently invisible, because it lives in `git log`.
 
 ---
 
+## 4b. AI use — a requirement the rest of this document missed
+
+ISEF publishes a
+[Generative AI Use Table](https://sspcdn.blob.core.windows.net/files/Documents/SEP/ISEF/2026/Rules/Generative-AI-Use-Table.pdf)
+and WSSEF publishes its [own guidance](https://wssef.org/artificial-intelligence-ai/).
+Inappropriate AI use is grounds for the project to fail, so this belongs in the
+required-artifacts list, not a footnote.
+
+**Never acceptable:** using AI to initially write the research plan, abstract,
+paper, or poster; to write any section submitted as your own; to produce
+conclusions or future steps; to generate citations or a starter bibliography.
+
+**Acceptable with explicit citation and a prompt log:** AI-written initial code,
+stating which portions were AI generated; help identifying statistical tests or
+tools, with interpretation done by the student; refinement *after* your own
+initial draft exists; AI-generated graphics, clearly marked.
+
+**Acceptable without citation:** summarising sources as a starting point for your
+own reading; grammar and syntax polishing that does not change content;
+bibliography formatting, with every citation verified.
+
+This project used substantial AI assistance on code and on several `docs/` files.
+That is permissible and citable, but it means the research plan, abstract,
+research paper and poster text must be written by the student, and a prompt log
+must go in the project notebook. See `RESEARCH_PLAN_WORKSHEET.md`.
+
+---
+
 ## 5. Research paper
 
 Not required by ISEF — *"a project data book and research paper are not required,
@@ -250,6 +278,7 @@ that the artifacts above will now invite:
 | Display board | both | spec done, not built |
 | Interview | both | not rehearsed |
 | Special-award applications | both | not identified at registration yet |
+| AI prompt log + code attribution | ISEF & WSSEF rules | **not started** — transcripts exist, unexported |
 
 Four of these can be finished in September. The logbook is the only one that
 cannot be caught up later, because its value is in being contemporaneous.
