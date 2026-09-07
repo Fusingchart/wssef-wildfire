@@ -34,12 +34,26 @@ ALIGN = False   # set by --align
 
 
 def main(*args):
+    """--align adds the physics channels; --tag=NAME namespaces outputs.
+
+    The tag matters more than it looks: without distinct names a second run
+    would append into the first run's JSON and OVERWRITE its checkpoints, and
+    the two configurations would be silently mixed.
+    """
     global OUT
     args = list(args)
-    align = bool(args and args[0] == "--align")
-    if align:
-        args.pop(0)
-        OUT = "out/seed_replication_align.json"
+    align, tag = False, ""
+    while args and args[0].startswith("--"):
+        a = args.pop(0)
+        if a == "--align":
+            align = True
+            tag = tag or "align"
+        elif a.startswith("--tag="):
+            tag = a.split("=", 1)[1]
+        else:
+            raise SystemExit(f"unknown option {a}")
+    if tag:
+        OUT = f"out/seed_replication_{tag}.json"
     seeds = [int(a) for a in args] or list(SEEDS)
     tiles = list_tiles()
     if not tiles:
@@ -47,6 +61,7 @@ def main(*args):
     years = sorted({int(os.path.basename(t)[:4]) for t in tiles})
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     print(f"{len(tiles):,} tiles | {summarise(tiles)}\ndevice {dev}\n"
+          f"align={align}  tag={tag or '(none)'}  -> {OUT}\n"
           f"seeds {seeds} x {len(years)} folds = {len(seeds)*len(years)} runs\n", flush=True)
 
     rows = json.load(open(OUT)) if os.path.exists(OUT) else []
@@ -58,8 +73,8 @@ def main(*args):
                 print(f"  seed {seed} test {ty}: already done, skipping", flush=True)
                 continue
             t0 = time.time()
-            r = run_fold(ty, tiles, dev, tag=f"_seed{seed}{'_align' if align else ''}",
-                         seed=seed, align=align)
+            ck = f"_seed{seed}" + (f"_{tag}" if tag else "")
+            r = run_fold(ty, tiles, dev, tag=ck, seed=seed, align=align)
             if not r:
                 continue
             r["seed"] = seed
