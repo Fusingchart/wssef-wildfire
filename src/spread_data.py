@@ -23,7 +23,12 @@ from torch.utils.data import Dataset
 
 TILE_DIR = "data/spread_tiles"
 PREV_FIRE_CH = 10          # channel index of the previous fire mask
-N_CH = 17
+N_CH = 17                  # channels stored on disk
+
+# The two physics-anchored channels (see alignment.py) are DERIVED at load time
+# from channels already present, so turning them on needs no dataset rebuild.
+# They are computed from RAW values, before normalisation, because they are
+# geometric projections of physical quantities.
 
 # Channels that are already 0/1 or bounded and should not be standardised.
 NO_NORM = {PREV_FIRE_CH, 15, 16}      # fire mask, aspect sin, aspect cos
@@ -51,14 +56,20 @@ def year_split(tiles: list[str], test_year: int, val_year: int | None = None):
     return train, val, test, val_year
 
 
-def compute_norm(train_tiles: list[str], max_tiles: int = 800) -> dict:
+def compute_norm(train_tiles: list[str], max_tiles: int = 800,
+                 align: bool = False) -> dict:
     """Per-channel mean/std from the TRAINING fold only."""
+    from alignment import n_channels, with_alignment
     rng = np.random.default_rng(0)
     sel = train_tiles if len(train_tiles) <= max_tiles else \
         list(rng.choice(train_tiles, max_tiles, replace=False))
-    s = np.zeros(N_CH); ss = np.zeros(N_CH); n = 0
+    nc = n_channels(align)
+    s = np.zeros(nc); ss = np.zeros(nc); n = 0
     for f in sel:
-        x = np.load(f)["x"].astype(np.float64)
+        x = np.load(f)["x"].astype(np.float32)
+        if align:
+            x = with_alignment(x)
+        x = x.astype(np.float64)
         s += x.sum(axis=(1, 2))
         ss += (x ** 2).sum(axis=(1, 2))
         n += x.shape[1] * x.shape[2]
@@ -71,8 +82,10 @@ def compute_norm(train_tiles: list[str], max_tiles: int = 800) -> dict:
 
 
 class SpreadTiles(Dataset):
-    def __init__(self, files: list[str], norm: dict, augment: bool = False):
+    def __init__(self, files: list[str], norm: dict, augment: bool = False,
+                 align: bool = False):
         self.files = files
+        self.align = align
         self.mean = torch.from_numpy(norm["mean"]).view(-1, 1, 1)
         self.std = torch.from_numpy(norm["std"]).view(-1, 1, 1)
         self.augment = augment
@@ -82,15 +95,27 @@ class SpreadTiles(Dataset):
 
     def __getitem__(self, i):
         d = np.load(self.files[i])
-        x = torch.from_numpy(d["x"].astype(np.float32))
+        raw = d["x"].astype(np.float32)
+        if self.align:
+            from alignment import with_alignment
+            raw = with_alignment(raw)        # from RAW values, before norm
+        x = torch.from_numpy(raw)
         y = torch.from_numpy(d["y"].astype(np.float32))[None]
-        x = (x - self.mean) / self.std
 
         if self.augment:
-            # Flips are safe for the scalar fields, but u10/v10 are vector
-            # components and aspect sin/cos is a direction: flipping the grid
-            # without negating them teaches the model that wind blows the
-            # wrong way. Horizontal flip negates the east-west components.
+            # Flips are applied to RAW values, BEFORE normalisation.
+            #
+            # Negating the NORMALISED value is wrong whenever a channel's mean
+            # is non-zero. Washington's fire-season winds are prevailing
+            # westerlies, so u10 has mean about +0.9 m/s: negating z=(u-m)/s
+            # gives (m-u)/s, but the mirrored world's correct value is (-u-m)/s.
+            # Those differ by 2m/s -- 0.70 sigma for u10, 0.48 for v10 -- on
+            # every flipped sample, which is half of training. See AUDIT.md
+            # finding 12.
+            #
+            # The alignment channels (17-18) are deliberately NOT negated: a
+            # flip negates both the geometry's east component and u10, and the
+            # two cancel in the projection. Verified in test_alignment.py.
             if torch.rand(1).item() < 0.5:
                 x = torch.flip(x, dims=[2]); y = torch.flip(y, dims=[2])
                 x[2] = -x[2]      # u10 (east-west wind)
@@ -99,6 +124,8 @@ class SpreadTiles(Dataset):
                 x = torch.flip(x, dims=[1]); y = torch.flip(y, dims=[1])
                 x[3] = -x[3]      # v10 (north-south wind)
                 x[16] = -x[16]    # aspect cos (north-south component)
+
+        x = (x - self.mean) / self.std
         return x, y
 
 

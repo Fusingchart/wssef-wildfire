@@ -30,9 +30,16 @@ from train_spread import run_fold
 
 SEEDS = (0, 1, 2)
 OUT = "out/seed_replication.json"
+ALIGN = False   # set by --align
 
 
 def main(*args):
+    global OUT
+    args = list(args)
+    align = bool(args and args[0] == "--align")
+    if align:
+        args.pop(0)
+        OUT = "out/seed_replication_align.json"
     seeds = [int(a) for a in args] or list(SEEDS)
     tiles = list_tiles()
     if not tiles:
@@ -51,7 +58,8 @@ def main(*args):
                 print(f"  seed {seed} test {ty}: already done, skipping", flush=True)
                 continue
             t0 = time.time()
-            r = run_fold(ty, tiles, dev, tag=f"_seed{seed}", seed=seed)
+            r = run_fold(ty, tiles, dev, tag=f"_seed{seed}{'_align' if align else ''}",
+                         seed=seed, align=align)
             if not r:
                 continue
             r["seed"] = seed

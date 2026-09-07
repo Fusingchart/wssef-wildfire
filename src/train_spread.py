@@ -103,7 +103,7 @@ def wind_weights(train_f, wmax):
 
 
 def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/folds",
-             wind_wmax=1.0, tag="", seed=0):
+             wind_wmax=1.0, tag="", seed=0, align=False):
     # Seed everything that touches model init, shuffling, and augmentation.
     # Results reported before 17 Aug 2026 were run WITHOUT this and are
     # therefore single-draw and not exactly reproducible.
@@ -112,7 +112,7 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
     train_f, val_f, test_f, val_year = year_split(tiles, test_year)
     if not train_f or not test_f:
         print(f"  {test_year}: insufficient data"); return None
-    norm = compute_norm(train_f)
+    norm = compute_norm(train_f, align=align)
 
     sampler = None
     if wind_wmax > 1.0:
@@ -124,13 +124,14 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
             print(f"    wind sampling: lo={lo:.1f} hi={hi:.1f} m/s, "
                   f"wmax={wind_wmax}, {nhi} tiles >10 m/s in train", flush=True)
 
-    dl = lambda fs, sh, aug: DataLoader(SpreadTiles(fs, norm, augment=aug),
+    dl = lambda fs, sh, aug: DataLoader(SpreadTiles(fs, norm, augment=aug, align=align),
                                         batch_size=bs, shuffle=sh, num_workers=0)
-    tr = DataLoader(SpreadTiles(train_f, norm, augment=True), batch_size=bs,
+    tr = DataLoader(SpreadTiles(train_f, norm, augment=True, align=align), batch_size=bs,
                     sampler=sampler, shuffle=(sampler is None), num_workers=0)
     va, te = dl(val_f, False, False), dl(test_f, False, False)
 
-    model = SpreadUNet().to(dev)
+    from alignment import n_channels
+    model = SpreadUNet(in_ch=n_channels(align)).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     crit = SpreadLoss()
@@ -186,7 +187,10 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
 
 def main(*args):
     args = list(args)
-    wind_wmax, tag, results = 1.0, "", "out/spread_folds.json"
+    wind_wmax, tag, results, align = 1.0, "", "out/spread_folds.json", False
+    if args and args[0] == "--align":
+        args.pop(0); align = True; tag = "_align"
+        results = "out/spread_folds_align.json"
     if args and args[0].startswith("--wind="):
         wind_wmax = float(args.pop(0).split("=")[1])
         tag = f"_wind{wind_wmax:g}"
@@ -203,7 +207,7 @@ def main(*args):
     out = []
     for ty in years:
         t0 = time.time()
-        r = run_fold(ty, tiles, dev, wind_wmax=wind_wmax, tag=tag)
+        r = run_fold(ty, tiles, dev, wind_wmax=wind_wmax, tag=tag, align=align)
         if r:
             r["minutes"] = round((time.time() - t0) / 60, 1)
             out.append(r)

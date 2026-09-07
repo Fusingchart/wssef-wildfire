@@ -117,6 +117,45 @@ of wind statistic is a researcher degree of freedom.
 
 ---
 
+### 12. Flip augmentation negated NORMALISED wind, not raw wind — CORRECTED
+
+*Found 7 Sep 2026, while adding the alignment channels. The fourth error, and
+the first that affects training rather than scoring.*
+
+The horizontal flip mirrors the tile east-west and negates the east-west wind
+component, which is correct in principle — mirroring the world reverses the
+wind. But the negation was applied **after** normalisation.
+
+Negating a normalised value only reverses the underlying quantity when that
+channel's mean is zero. Washington's fire-season winds are prevailing
+westerlies, so `u10` has a training-fold mean of **+0.89 m/s** (sd 2.54):
+
+| | value |
+|---|---|
+| code computed | `-z = (m - u) / s` |
+| physically correct | `(-u - m) / s` |
+| difference | `2m / s` = **0.70 sigma** for u10, **0.48 sigma** for v10 |
+
+The flip fires on roughly half of all training samples, so **half the training
+set carried a wind field shifted by 0.7 sigma from the mirrored truth.** The
+aspect sin/cos channels were unaffected because they are held at mean 0, sd 1.
+
+Fixed by applying augmentation to raw values and normalising afterwards.
+Verified by round-tripping a flipped sample back through the normalisation and
+confirming `u10` recovers exactly `-u`.
+
+**Why this one stings.** It corrupts wind specifically — the exact signal behind
+this project's headline limitation, the failed upweighting ablation, and the
+rho = -0.74 correlation with the season's high-wind tail. Every wind-related
+conclusion was drawn from models trained on half-corrupted wind augmentation.
+The conclusions may well survive; they have not yet been re-tested.
+
+**Not yet quantified.** Every Part 2 number currently reported was produced with
+this bug present. A corrected-augmentation baseline has to be run before the
+alignment-channel experiment, or the two changes cannot be told apart.
+
+---
+
 ## Limitations to disclose (not errors)
 
 ### 3. No random seed was set for the reported training runs
@@ -228,7 +267,10 @@ itself is not parameter-independent.
 4. ~~Restate Part 2 numbers using validation-chosen thresholds throughout (1).~~
    Done — including the wind ablation and the fold correlations (10, 11).
 5. ~~State the n = 8 multiple-comparison limit explicitly in the writeup (4).~~ Done.
-6. **Sweep for any remaining result computed at a test-selected threshold.**
+6. **Re-run the eight folds with corrected augmentation** (12) and restate every
+   Part 2 number. Until that is done the reported results describe a model
+   trained on half-corrupted wind.
+7. **Sweep for any remaining result computed at a test-selected threshold.**
    Findings 10 and 11 were both missed the first time because finding 1 was
    fixed only where it surfaced. `out/spread_folds.json` still holds the
    superseded test-threshold numbers and is kept only for the audit trail —
