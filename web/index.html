@@ -1,0 +1,237 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Washington Fire Spread — Backtest</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --line:#30363d; --ink:#e6edf3; --dim:#8b949e;
+    --burn:#a8643c;        /* already burning */
+    --hit:#3fb950;         /* predicted and it burned */
+    --miss:#f85149;        /* burned, not predicted */
+    --false:#5a7fd4;       /* predicted, did not burn */
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 ui-sans-serif,-apple-system,"Segoe UI",sans-serif}
+  header{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;
+         padding:14px 20px;border-bottom:1px solid var(--line)}
+  h1{font-size:16px;margin:0;font-weight:600;letter-spacing:-.2pt}
+  .sub{color:var(--dim);font-size:12.5px}
+  select{background:var(--panel);color:var(--ink);border:1px solid var(--line);
+         border-radius:6px;padding:6px 10px;font-size:13px;margin-left:auto}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:18px 20px;
+       max-width:1100px;margin:0 auto}
+  .pane{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+        padding:12px;display:flex;flex-direction:column;gap:9px}
+  .pane h2{margin:0;font-size:13px;font-weight:600;letter-spacing:.3pt;
+           text-transform:uppercase;color:var(--dim)}
+  .pane.model h2{color:#79c0ff}
+  canvas{width:100%;max-width:340px;aspect-ratio:1;height:auto;margin:0 auto;
+         image-rendering:pixelated;border-radius:6px;background:#07090d;display:block}
+  .metrics{display:flex;gap:14px;font-variant-numeric:tabular-nums;font-size:12.5px}
+  .metrics b{font-weight:600}
+  .metrics span{color:var(--dim)}
+  .controls{max-width:1100px;margin:0 auto;padding:0 20px 10px;
+            display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  button{background:var(--panel);color:var(--ink);border:1px solid var(--line);
+         border-radius:6px;padding:7px 15px;cursor:pointer;font-size:13px}
+  button:hover{border-color:#58a6ff}
+  input[type=range]{flex:1;min-width:220px;accent-color:#58a6ff}
+  .stamp{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12.5px;
+         white-space:nowrap}
+  .cum{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .cum b{color:var(--ink);font-weight:600}
+  .spark{max-width:1100px;margin:0 auto;padding:4px 20px 2px}
+  .spark canvas{width:100%;max-width:none;aspect-ratio:auto;height:76px;image-rendering:auto}
+  .sparklab{font-size:11.5px;color:var(--dim);padding-top:2px}
+  .legend{max-width:1100px;margin:0 auto;padding:6px 20px 22px;
+          display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:2px;
+            margin-right:6px;vertical-align:-1px}
+  footer{max-width:1100px;margin:0 auto;padding:0 20px 28px;color:var(--dim);
+         font-size:12px;line-height:1.6;border-top:1px solid var(--line);padding-top:14px}
+  @media(max-width:600px){main{grid-template-columns:1fr}}
+</style>
+
+<header>
+  <h1>Washington fire spread — backtest</h1>
+  <span class="sub">every prediction is from the model that never trained on this fire's season</span>
+  <select id="pick"></select>
+</header>
+
+<main>
+  <div class="pane model">
+    <h2>This model</h2>
+    <canvas id="cA" width="64" height="64"></canvas>
+    <div class="metrics" id="mA"></div>
+    <div class="cum" id="uA"></div>
+  </div>
+  <div class="pane">
+    <h2>Dilated persistence (baseline)</h2>
+    <canvas id="cB" width="64" height="64"></canvas>
+    <div class="metrics" id="mB"></div>
+    <div class="cum" id="uB"></div>
+  </div>
+</main>
+
+<div class="spark"><canvas id="spark" width="1060" height="90"></canvas>
+  <div class="sparklab">per-step F1 on newly ignited cells &mdash; <b style="color:#79c0ff">this model</b> vs <b style="color:#8b949e">baseline</b></div></div>
+<div class="controls">
+  <button id="play">▶ Play</button>
+  <input type="range" id="scrub" min="0" value="0">
+  <span class="stamp" id="stamp"></span>
+</div>
+
+<div class="legend">
+  <span><i style="background:var(--burn)"></i>already burning</span>
+  <span><i style="background:var(--hit)"></i>predicted, and it burned</span>
+  <span><i style="background:var(--miss)"></i>burned, not predicted</span>
+  <span><i style="background:var(--false)"></i>predicted, did not burn</span>
+</div>
+
+<footer id="foot"></footer>
+
+<script>
+const C = {burn:[168,100,60], hit:[63,185,80], miss:[248,81,73], fls:[90,127,212]};
+let fire=null, i=0, timer=null, box=null, cutoff=null;   // box = crop window, fixed for the whole fire
+
+const $ = id => document.getElementById(id);
+const ctxA = $('cA').getContext('2d'), ctxB = $('cB').getContext('2d');
+
+// One crop window per fire, computed over EVERY frame so the view never jumps
+// while playing. Without this most of the canvas is empty ground.
+// cells the model actually predicts: probability >= the fold's threshold
+function predOf(f){
+  const out=[];
+  for(let k=0;k<f.pi.length;k++) if(f.pv[k] >= cutoff) out.push(f.pi[k]);
+  return out;
+}
+
+function extent(frames){
+  let r0=63,r1=0,c0=63,c1=0, any=false;
+  for(const f of frames)
+    for(const arr of [f.prev,f.truth,f.pi,f.base])
+      for(const k of arr){
+        const r=k>>6, c=k&63; any=true;
+        if(r<r0)r0=r; if(r>r1)r1=r; if(c<c0)c0=c; if(c>c1)c1=c;
+      }
+  if(!any) return {r0:0,c0:0,h:64,w:64};
+  const pad=3;
+  r0=Math.max(0,r0-pad); c0=Math.max(0,c0-pad);
+  r1=Math.min(63,r1+pad); c1=Math.min(63,c1+pad);
+  const h=r1-r0+1, w=c1-c0+1, n=Math.max(h,w);     // keep it square
+  return {r0:Math.max(0,Math.min(64-n,r0)), c0:Math.max(0,Math.min(64-n,c0)), h:n, w:n};
+}
+
+function draw(ctx, pred, f){
+  const {r0,c0,w,h} = box;
+  ctx.canvas.width = w; ctx.canvas.height = h;
+  const img = ctx.createImageData(w,h), d = img.data;
+  const prev = new Set(f.prev), truth = new Set(f.truth), P = new Set(pred);
+  for(let r=0;r<h;r++) for(let c=0;c<w;c++){
+    const k = (r0+r)*64 + (c0+c);
+    let col = null;
+    if(prev.has(k))            col = C.burn;               // context, not scored
+    else if(truth.has(k))      col = P.has(k) ? C.hit : C.miss;
+    else if(P.has(k))          col = C.fls;
+    const o = (r*w+c)*4;
+    if(col){ d[o]=col[0]; d[o+1]=col[1]; d[o+2]=col[2]; d[o+3]=255; }
+    else { d[o]=7; d[o+1]=9; d[o+2]=13; d[o+3]=255; }
+  }
+  ctx.putImageData(img,0,0);
+}
+
+const fmt = m => `<span>P</span> <b>${m.p.toFixed(2)}</b>
+   <span>R</span> <b>${m.r.toFixed(2)}</b> <span>F1</span> <b>${m.f1.toFixed(3)}</b>`;
+
+// Running totals to the current step. A single frame rarely separates the two
+// methods; the accumulated false-alarm count does, because dilation pays its
+// recall in over-prediction on every single step.
+function cum(upto){
+  const t = {m:[0,0,0], b:[0,0,0]};
+  for(let k=0;k<=upto;k++){
+    const f = fire.frames[k];
+    const prev=new Set(f.prev), truth=new Set(f.truth), nw=new Set(f.new);
+    for(const [key,pred] of [['m',predOf(f)],['b',f.base]]){
+      for(const c of pred){
+        if(nw.has(c)) t[key][0]++;
+        else if(!truth.has(c) && !prev.has(c)) t[key][1]++;
+      }
+      const P=new Set(pred);
+      for(const c of f.new) if(!P.has(c)) t[key][2]++;
+    }
+  }
+  return t;
+}
+
+function sparkline(){
+  const cv=$('spark'), g=cv.getContext('2d'), W=cv.width, H=cv.height, n=fire.frames.length;
+  g.clearRect(0,0,W,H);
+  const hi = Math.max(0.05, ...fire.frames.flatMap(f=>[f.m.f1,f.b.f1]));
+  const X = k => 6 + k*(W-12)/Math.max(1,n-1), Y = v => H-14 - (v/hi)*(H-26);
+  for(const [key,col,wd] of [['b','#8b949e',1.6],['m','#79c0ff',2.2]]){
+    g.beginPath(); g.strokeStyle=col; g.lineWidth=wd;
+    fire.frames.forEach((f,k)=>k?g.lineTo(X(k),Y(f[key].f1)):g.moveTo(X(k),Y(f[key].f1)));
+    g.stroke();
+  }
+  g.strokeStyle='#f0883e'; g.lineWidth=1.4;
+  g.beginPath(); g.moveTo(X(i),4); g.lineTo(X(i),H-10); g.stroke();
+}
+
+function render(){
+  const f = fire.frames[i];
+  draw(ctxA, predOf(f), f);       // cells at or above the operating threshold
+  draw(ctxB, f.base, f);
+  $('mA').innerHTML = fmt(f.m);
+  $('mB').innerHTML = fmt(f.b);
+  const sp = Math.hypot(f.wind[0], f.wind[1]).toFixed(1);
+  $('stamp').textContent =
+    `${f.t.slice(0,10)} ${f.t.slice(11,13)}:00  ·  step ${i+1}/${fire.frames.length}`
+    + `  ·  wind ${sp} m/s  ·  ${f.new.length} cells newly ignited`
+    + `  ·  view ${box.w} × ${box.h} km`;
+  const t = cum(i);
+  for(const [el,k] of [['uA','m'],['uB','b']]){
+    const [hit,fls,miss] = t[k];
+    $(el).innerHTML = `to here &mdash; <b>${hit}</b> caught, <b>${miss}</b> missed, `
+      + `<b>${fls}</b> false alarms`;
+  }
+  sparkline();
+  $('scrub').value = i;
+}
+
+async function load(key){
+  stop();
+  fire = await (await fetch(`data/fire_${key}.json`)).json();
+  i = 0; cutoff = Math.round(fire.thr*255); box = extent(fire.frames); $('scrub').max = fire.frames.length-1;
+  $('foot').innerHTML =
+    `<b>${fire.year} fire #${fire.fire}</b> · ${fire.steps} twelve-hour steps · `
+    + `operating threshold ${fire.thr}, chosen on the validation season · `
+    + `checkpoint <code>${fire.checkpoint}</code><br>`
+    + `Over the whole fire — model F1 <b>${fire.model.f1.toFixed(3)}</b> `
+    + `vs baseline <b>${fire.baseline.f1.toFixed(3)}</b>. `
+    + `Scores count only cells that were not already burning, which is the part `
+    + `persistence gets for free. Grid is 64 × 64 km at 1 km.`;
+  render();
+}
+
+function step(){ i = (i+1) % fire.frames.length; render(); }
+function stop(){ if(timer){ clearInterval(timer); timer=null; $('play').textContent='▶ Play'; } }
+$('play').onclick = () => timer ? stop()
+  : (timer=setInterval(step,420), $('play').textContent='❚❚ Pause');
+$('scrub').oninput = e => { stop(); i = +e.target.value; render(); };
+addEventListener('keydown', e => {
+  if(e.key==='ArrowRight'){ stop(); step(); }
+  if(e.key==='ArrowLeft'){ stop(); i=(i-1+fire.frames.length)%fire.frames.length; render(); }
+  if(e.key===' '){ e.preventDefault(); $('play').click(); }
+});
+
+(async () => {
+  const cat = await (await fetch('data/catalogue.json')).json();
+  $('pick').innerHTML = cat.fires.map(r => {
+    const win = r.model.f1 > r.baseline.f1 ? '' : '  (model loses)';
+    return `<option value="${r.year}_${r.fire}">${r.year} · fire ${r.fire} · `
+         + `${r.steps} steps · F1 ${r.model.f1.toFixed(3)} vs ${r.baseline.f1.toFixed(3)}${win}</option>`;
+  }).join('');
+  $('pick').onchange = e => load(e.target.value);
+  load(cat.fires[0].year + '_' + cat.fires[0].fire);
+})();
+</script>
