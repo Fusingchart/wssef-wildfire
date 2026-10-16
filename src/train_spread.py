@@ -118,7 +118,8 @@ def wind_weights(train_f, wmax):
 
 
 def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/folds",
-             wind_wmax=1.0, tag="", seed=0, align=False, hist=False, select="new"):
+             wind_wmax=1.0, tag="", seed=0, align=False, hist=False, select="new",
+             target_dir=None):
     # Seed everything that touches model init, shuffling, and augmentation.
     # Results reported before 17 Aug 2026 were run WITHOUT this and are
     # therefore single-draw and not exactly reproducible.
@@ -139,9 +140,11 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
             print(f"    wind sampling: lo={lo:.1f} hi={hi:.1f} m/s, "
                   f"wmax={wind_wmax}, {nhi} tiles >10 m/s in train", flush=True)
 
-    dl = lambda fs, sh, aug: DataLoader(SpreadTiles(fs, norm, augment=aug, align=align, hist=hist),
+    dl = lambda fs, sh, aug: DataLoader(SpreadTiles(fs, norm, augment=aug, align=align, hist=hist,
+                                                                    target_dir=target_dir),
                                         batch_size=bs, shuffle=sh, num_workers=0)
-    tr = DataLoader(SpreadTiles(train_f, norm, augment=True, align=align, hist=hist), batch_size=bs,
+    tr = DataLoader(SpreadTiles(train_f, norm, augment=True, align=align, hist=hist,
+                                target_dir=target_dir), batch_size=bs,
                     sampler=sampler, shuffle=(sampler is None), num_workers=0)
     va, te = dl(val_f, False, False), dl(test_f, False, False)
 
@@ -197,7 +200,8 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
                 n_train=len(train_f), n_test=len(test_f),
                 **{f"{m}_{k}": list(res[f"{m}_{k}"])
                    for m in ("model", "pers", "dil1", "dil2") for k in KEYS},
-                best_thr=res["best_thr"], select=select, hist=hist)
+                best_thr=res["best_thr"], select=select, hist=hist,
+                target=target_dir or "12h")
 
 
 def main(*args):

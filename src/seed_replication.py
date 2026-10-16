@@ -36,7 +36,9 @@ ALIGN = False   # set by --align
 def main(*args):
     """--align adds the physics channels; --hist adds the season-to-date burned
     mask as an input and selects on STRICT new-cell F1; --tag=NAME namespaces
-    outputs.
+    outputs; --samepass trains and scores on the (t+12h, t+24h] same-pass target
+    (strict selection), dropping tiles whose 24 h target has <2 cells, the same
+    floor build_spread_dataset applies to the 12 h target.
 
     The tag matters more than it looks: without distinct names a second run
     would append into the first run's JSON and OVERWRITE its checkpoints, and
@@ -44,12 +46,15 @@ def main(*args):
     """
     global OUT
     args = list(args)
-    align, hist, tag = False, False, ""
+    align, hist, samepass, tag = False, False, False, ""
     while args and args[0].startswith("--"):
         a = args.pop(0)
         if a == "--align":
             align = True
             tag = tag or "align"
+        elif a == "--samepass":
+            samepass = True
+            tag = tag or "samepass"
         elif a == "--hist":
             hist = True
             tag = tag or "hist"
@@ -61,6 +66,11 @@ def main(*args):
         OUT = f"out/seed_replication_{tag}.json"
     seeds = [int(a) for a in args] or list(SEEDS)
     tiles = list_tiles()
+    target_dir = None
+    if samepass:
+        target_dir = "data/spread_y24"
+        tiles = [t for t in tiles
+                 if np.load(os.path.join(target_dir, os.path.basename(t)))["y"].sum() >= 2]
     if not tiles:
         raise SystemExit("no tiles")
     years = sorted({int(os.path.basename(t)[:4]) for t in tiles})
@@ -80,7 +90,8 @@ def main(*args):
             t0 = time.time()
             ck = f"_seed{seed}" + (f"_{tag}" if tag else "")
             r = run_fold(ty, tiles, dev, tag=ck, seed=seed, align=align, hist=hist,
-                         select="strict" if hist else "new")
+                         select="strict" if (hist or samepass) else "new",
+                         target_dir=target_dir)
             if not r:
                 continue
             r["seed"] = seed

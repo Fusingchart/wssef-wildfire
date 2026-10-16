@@ -1,0 +1,36 @@
+  2018 seed 0:  00 UTC 0.2249 vs 0.1829   12 UTC 0.1078 vs 0.1323
+  2018 seed 1:  00 UTC 0.2052 vs 0.1829   12 UTC 0.1486 vs 0.1323
+  2018 seed 2:  00 UTC 0.1964 vs 0.1829   12 UTC 0.1348 vs 0.1323
+  2019 seed 0:  00 UTC 0.3354 vs 0.2312   12 UTC 0.1420 vs 0.1211
+  2019 seed 1:  00 UTC 0.2879 vs 0.2312   12 UTC 0.1496 vs 0.1211
+  2019 seed 2:  00 UTC 0.2971 vs 0.2312   12 UTC 0.1381 vs 0.1211
+  2020 seed 0:  00 UTC 0.0603 vs 0.1976   12 UTC 0.0649 vs 0.1479
+  2020 seed 1:  00 UTC 0.1184 vs 0.1976   12 UTC 0.0880 vs 0.1479
+  2020 seed 2:  00 UTC 0.0796 vs 0.1976   12 UTC 0.0850 vs 0.1479
+  2021 seed 0:  00 UTC 0.2357 vs 0.2528   12 UTC 0.1748 vs 0.1079
+  2021 seed 1:  00 UTC 0.2831 vs 0.2528   12 UTC 0.1986 vs 0.1079
+  2021 seed 2:  00 UTC 0.2598 vs 0.2528   12 UTC 0.1688 vs 0.1079
+  2022 seed 0:  00 UTC 0.2462 vs 0.1739   12 UTC 0.1367 vs 0.0876
+  2022 seed 1:  00 UTC 0.2288 vs 0.1739   12 UTC 0.1480 vs 0.0876
+  2022 seed 2:  00 UTC 0.2486 vs 0.1739   12 UTC 0.1462 vs 0.0876
+  2023 seed 0:  00 UTC 0.1565 vs 0.1753   12 UTC 0.2063 vs 0.1185
+  2023 seed 1:  00 UTC 0.2036 vs 0.1753   12 UTC 0.2405 vs 0.1185
+  2023 seed 2:  00 UTC 0.2143 vs 0.1753   12 UTC 0.2333 vs 0.1185
+  2024 seed 0:  00 UTC 0.2398 vs 0.1798   12 UTC 0.0593 vs 0.0626
+  2024 seed 1:  00 UTC 0.2163 vs 0.1798   12 UTC 0.1256 vs 0.0626
+  2024 seed 2:  00 UTC 0.2189 vs 0.1798   12 UTC 0.0637 vs 0.0626
+  2025 seed 0:  00 UTC 0.2324 vs 0.2111   12 UTC 0.1435 vs 0.0992
+  2025 seed 1:  00 UTC 0.2325 vs 0.2111   12 UTC 0.0573 vs 0.0992
+  2025 seed 2:  00 UTC 0.2240 vs 0.2111   12 UTC 0.1225 vs 0.0992
+
+strict new-cell F1
+issue           n tiles    model     dil1   margin    wins        p
+00 UTC day>ngt     1488   0.2186   0.2006  +0.0180   19/24   0.0366
+12 UTC ngt>day     1540   0.1368   0.1096  +0.0272   18/24   0.0249
+
+new new-cell F1
+issue           n tiles    model     dil1   margin    wins        p
+00 UTC day>ngt     1488   0.2542   0.2534  +0.0008   16/24   0.2405
+12 UTC ngt>day     1540   0.1294   0.1124  +0.0170   17/24   0.1011
+
+written out/diurnal_split_fixaug.json

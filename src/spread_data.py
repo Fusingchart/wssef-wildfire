@@ -46,11 +46,14 @@ def load_burned(tile: str, prev: np.ndarray) -> np.ndarray:
         (prev > 0.5).astype(np.float32)
 
 
-def build_input(f: str, align: bool = False, hist: bool = False):
+def build_input(f: str, align: bool = False, hist: bool = False,
+                target_dir: str | None = None):
     """Raw input stack for one tile, plus its burned mask.
 
     hist=True appends the burned mask as the LAST channel (17, or 19 with
     alignment). It is 0/1 and is left unnormalised, like the 12 h mask.
+    target_dir replaces the stored (t, t+12h] target with a sidecar target of
+    the same name, e.g. data/spread_y24 for same-pass (t+12h, t+24h].
     """
     d = np.load(f)
     raw = d["x"].astype(np.float32)
@@ -60,7 +63,8 @@ def build_input(f: str, align: bool = False, hist: bool = False):
         raw = with_alignment(raw)        # from RAW values, before norm
     if hist:
         raw = np.concatenate([raw, burned[None]], axis=0)
-    return raw, d["y"], burned
+    y = np.load(os.path.join(target_dir, os.path.basename(f)))["y"] if target_dir else d["y"]
+    return raw, y, burned
 
 
 def tile_year(path: str) -> int:
@@ -112,8 +116,9 @@ class SpreadTiles(Dataset):
     strictly-new cells; it is fed to the model only when hist=True."""
 
     def __init__(self, files: list[str], norm: dict, augment: bool = False,
-                 align: bool = False, hist: bool = False):
+                 align: bool = False, hist: bool = False, target_dir: str | None = None):
         self.files = files
+        self.target_dir = target_dir
         self.align = align
         self.hist = hist
         self.mean = torch.from_numpy(norm["mean"]).view(-1, 1, 1)
@@ -124,7 +129,8 @@ class SpreadTiles(Dataset):
         return len(self.files)
 
     def __getitem__(self, i):
-        raw, y, burned = build_input(self.files[i], self.align, self.hist)
+        raw, y, burned = build_input(self.files[i], self.align, self.hist,
+                                     self.target_dir)
         x = torch.from_numpy(raw)
         y = torch.from_numpy(y.astype(np.float32))[None]
         b = torch.from_numpy(burned)[None]

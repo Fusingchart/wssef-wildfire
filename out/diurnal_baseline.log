@@ -1,0 +1,20 @@
+  2018: radius 00 UTC=1 12 UTC=1  diurnal-dil 0.1528  dil1 0.1528
+  2019: radius 00 UTC=1 12 UTC=1  diurnal-dil 0.1750  dil1 0.1750
+  2020: radius 00 UTC=1 12 UTC=1  diurnal-dil 0.1710  dil1 0.1710
+  2021: radius 00 UTC=1 12 UTC=1  diurnal-dil 0.1697  dil1 0.1697
+  2022: radius 00 UTC=1 12 UTC=1  diurnal-dil 0.1273  dil1 0.1273
+  2023: radius 00 UTC=1 12 UTC=1  diurnal-dil 0.1443  dil1 0.1443
+  2024: radius 00 UTC=1 12 UTC=1  diurnal-dil 0.1145  dil1 0.1145
+  2025: radius 00 UTC=1 12 UTC=1  diurnal-dil 0.1485  dil1 0.1485
+
+year      model     dil1  diurnal   model wins vs diurnal
+2018     0.1817   0.1528   0.1528                    3/3
+2019     0.2306   0.1750   0.1750                    3/3
+2020     0.0841   0.1710   0.1710                    0/3
+2021     0.2294   0.1697   0.1697                    3/3
+2022     0.2154   0.1273   0.1273                    3/3
+2023     0.2032   0.1443   0.1443                    3/3
+2024     0.1978   0.1145   0.1145                    3/3
+2025     0.2053   0.1485   0.1485                    3/3
+
+mean  model 0.1934  dil1 0.1504  diurnal-dil 0.1504   model wins 21/24
