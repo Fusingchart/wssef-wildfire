@@ -119,7 +119,7 @@ def wind_weights(train_f, wmax):
 
 def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/folds",
              wind_wmax=1.0, tag="", seed=0, align=False, hist=False, select="new",
-             target_dir=None):
+             target_dir=None, roth=False):
     # Seed everything that touches model init, shuffling, and augmentation.
     # Results reported before 17 Aug 2026 were run WITHOUT this and are
     # therefore single-draw and not exactly reproducible.
@@ -128,7 +128,7 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
     train_f, val_f, test_f, val_year = year_split(tiles, test_year)
     if not train_f or not test_f:
         print(f"  {test_year}: insufficient data"); return None
-    norm = compute_norm(train_f, align=align, hist=hist)
+    norm = compute_norm(train_f, align=align, hist=hist, roth=roth)
 
     sampler = None
     if wind_wmax > 1.0:
@@ -141,15 +141,15 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
                   f"wmax={wind_wmax}, {nhi} tiles >10 m/s in train", flush=True)
 
     dl = lambda fs, sh, aug: DataLoader(SpreadTiles(fs, norm, augment=aug, align=align, hist=hist,
-                                                                    target_dir=target_dir),
+                                                                    target_dir=target_dir, roth=roth),
                                         batch_size=bs, shuffle=sh, num_workers=0)
     tr = DataLoader(SpreadTiles(train_f, norm, augment=True, align=align, hist=hist,
-                                target_dir=target_dir), batch_size=bs,
+                                target_dir=target_dir, roth=roth), batch_size=bs,
                     sampler=sampler, shuffle=(sampler is None), num_workers=0)
     va, te = dl(val_f, False, False), dl(test_f, False, False)
 
     from alignment import n_channels
-    model = SpreadUNet(in_ch=n_channels(align) + int(hist)).to(dev)
+    model = SpreadUNet(in_ch=n_channels(align) + int(roth) + int(hist)).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     crit = SpreadLoss()
@@ -201,7 +201,7 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
                 **{f"{m}_{k}": list(res[f"{m}_{k}"])
                    for m in ("model", "pers", "dil1", "dil2") for k in KEYS},
                 best_thr=res["best_thr"], select=select, hist=hist,
-                target=target_dir or "12h")
+                target=target_dir or "12h", roth=roth)
 
 
 def main(*args):

@@ -23,6 +23,8 @@ from torch.utils.data import Dataset
 
 TILE_DIR = "data/spread_tiles"
 HIST_DIR = "data/spread_hist"   # season-to-date burned masks, build_burn_history.py
+ARR_DIR = "data/spread_arrival" # Rothermel arrival times, rothermel_baseline.py
+ARR_CAP_LOG = np.log10(1 + 6e4)  # cells Rothermel cannot reach within 45 days
 PREV_FIRE_CH = 10          # channel index of the previous fire mask
 N_CH = 17                  # channels stored on disk
 
@@ -46,8 +48,15 @@ def load_burned(tile: str, prev: np.ndarray) -> np.ndarray:
         (prev > 0.5).astype(np.float32)
 
 
+def arrival_channel(f: str) -> np.ndarray:
+    """log10(1 + Rothermel arrival minutes), capped; 0 on burning cells. Log,
+    because the operationally relevant range runs from minutes to days."""
+    t = np.load(os.path.join(ARR_DIR, os.path.basename(f)))["t"].astype(np.float32)
+    return np.minimum(np.log10(1 + np.nan_to_num(t, posinf=6e4)), ARR_CAP_LOG)
+
+
 def build_input(f: str, align: bool = False, hist: bool = False,
-                target_dir: str | None = None):
+                target_dir: str | None = None, roth: bool = False):
     """Raw input stack for one tile, plus its burned mask.
 
     hist=True appends the burned mask as the LAST channel (17, or 19 with
@@ -61,6 +70,8 @@ def build_input(f: str, align: bool = False, hist: bool = False,
     if align:
         from alignment import with_alignment
         raw = with_alignment(raw)        # from RAW values, before norm
+    if roth:                             # before hist, which stays last
+        raw = np.concatenate([raw, arrival_channel(f)[None]], axis=0)
     if hist:
         raw = np.concatenate([raw, burned[None]], axis=0)
     y = np.load(os.path.join(target_dir, os.path.basename(f)))["y"] if target_dir else d["y"]
@@ -90,16 +101,16 @@ def year_split(tiles: list[str], test_year: int, val_year: int | None = None):
 
 
 def compute_norm(train_tiles: list[str], max_tiles: int = 800,
-                 align: bool = False, hist: bool = False) -> dict:
+                 align: bool = False, hist: bool = False, roth: bool = False) -> dict:
     """Per-channel mean/std from the TRAINING fold only."""
     from alignment import n_channels
     rng = np.random.default_rng(0)
     sel = train_tiles if len(train_tiles) <= max_tiles else \
         list(rng.choice(train_tiles, max_tiles, replace=False))
-    nc = n_channels(align) + int(hist)
+    nc = n_channels(align) + int(roth) + int(hist)
     s = np.zeros(nc); ss = np.zeros(nc); n = 0
     for f in sel:
-        x = build_input(f, align, hist)[0].astype(np.float64)
+        x = build_input(f, align, hist, roth=roth)[0].astype(np.float64)
         s += x.sum(axis=(1, 2))
         ss += (x ** 2).sum(axis=(1, 2))
         n += x.shape[1] * x.shape[2]
@@ -116,8 +127,10 @@ class SpreadTiles(Dataset):
     strictly-new cells; it is fed to the model only when hist=True."""
 
     def __init__(self, files: list[str], norm: dict, augment: bool = False,
-                 align: bool = False, hist: bool = False, target_dir: str | None = None):
+                 align: bool = False, hist: bool = False, target_dir: str | None = None,
+                 roth: bool = False):
         self.files = files
+        self.roth = roth
         self.target_dir = target_dir
         self.align = align
         self.hist = hist
@@ -130,7 +143,7 @@ class SpreadTiles(Dataset):
 
     def __getitem__(self, i):
         raw, y, burned = build_input(self.files[i], self.align, self.hist,
-                                     self.target_dir)
+                                     self.target_dir, self.roth)
         x = torch.from_numpy(raw)
         y = torch.from_numpy(y.astype(np.float32))[None]
         b = torch.from_numpy(burned)[None]

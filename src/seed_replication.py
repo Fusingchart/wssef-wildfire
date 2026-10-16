@@ -38,7 +38,8 @@ def main(*args):
     mask as an input and selects on STRICT new-cell F1; --tag=NAME namespaces
     outputs; --samepass trains and scores on the (t+12h, t+24h] same-pass target
     (strict selection), dropping tiles whose 24 h target has <2 cells, the same
-    floor build_spread_dataset applies to the 12 h target.
+    floor build_spread_dataset applies to the 12 h target; --roth adds the
+    Rothermel arrival-time channel (rothermel_baseline.py) -- the hybrid.
 
     The tag matters more than it looks: without distinct names a second run
     would append into the first run's JSON and OVERWRITE its checkpoints, and
@@ -46,12 +47,15 @@ def main(*args):
     """
     global OUT
     args = list(args)
-    align, hist, samepass, tag = False, False, False, ""
+    align, hist, samepass, roth, tag = False, False, False, False, ""
     while args and args[0].startswith("--"):
         a = args.pop(0)
         if a == "--align":
             align = True
             tag = tag or "align"
+        elif a == "--roth":
+            roth = True
+            tag = tag or "roth"
         elif a == "--samepass":
             samepass = True
             tag = tag or "samepass"
@@ -90,8 +94,8 @@ def main(*args):
             t0 = time.time()
             ck = f"_seed{seed}" + (f"_{tag}" if tag else "")
             r = run_fold(ty, tiles, dev, tag=ck, seed=seed, align=align, hist=hist,
-                         select="strict" if (hist or samepass) else "new",
-                         target_dir=target_dir)
+                         select="strict" if (hist or samepass or roth) else "new",
+                         target_dir=target_dir, roth=roth)
             if not r:
                 continue
             r["seed"] = seed
