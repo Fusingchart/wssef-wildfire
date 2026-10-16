@@ -1,0 +1,33 @@
+  2018: base 0.1930  fire 0.026  wind 0.188  temp 0.201  CAPE/pres/BLH/vis 0.182  precipitation 0.193  fuel 0.187  terrain 0.182  all 0.159
+  2019: base 0.2452  fire 0.046  wind 0.228  temp 0.156  CAPE/pres/BLH/vis 0.230  precipitation 0.245  fuel 0.255  terrain 0.237  all 0.168
+  2020: base 0.0926  fire 0.020  wind 0.090  temp 0.081  CAPE/pres/BLH/vis 0.084  precipitation 0.093  fuel 0.092  terrain 0.088  all 0.078
+  2021: base 0.2314  fire 0.025  wind 0.230  temp 0.182  CAPE/pres/BLH/vis 0.182  precipitation 0.231  fuel 0.213  terrain 0.214  all 0.189
+  2022: base 0.2229  fire 0.011  wind 0.220  temp 0.165  CAPE/pres/BLH/vis 0.189  precipitation 0.223  fuel 0.214  terrain 0.218  all 0.173
+  2023: base 0.2171  fire 0.023  wind 0.246  temp 0.156  CAPE/pres/BLH/vis 0.187  precipitation 0.217  fuel 0.245  terrain 0.237  all 0.185
+  2024: base 0.1990  fire 0.033  wind 0.186  temp 0.147  CAPE/pres/BLH/vis 0.175  precipitation 0.199  fuel 0.204  terrain 0.171  all 0.141
+  2025: base 0.2317  fire 0.028  wind 0.230  temp 0.138  CAPE/pres/BLH/vis 0.239  precipitation 0.232  fuel 0.231  terrain 0.208  all 0.161
+
+A. PERMUTATION IMPORTANCE  (strict new-cell F1, ensemble, mean over 8 seasons)
+  intact                    0.2041
+  fire mask                 0.0267   drop +0.1774  (86.9%)
+  temp + dewpoint           0.1533   drop +0.0508  (24.9%)
+  all weather               0.1568   drop +0.0473  (23.2%)
+  CAPE/pres/BLH/vis         0.1833   drop +0.0208  (10.2%)
+  all weather, same hour    0.1940   drop +0.0101  ( 4.9%)
+  terrain                   0.1943   drop +0.0098  ( 4.8%)
+  wind (u, v)               0.2024   drop +0.0017  ( 0.8%)
+  precipitation             0.2041   drop +0.0000  ( 0.0%)
+  fuel + canopy             0.2049   drop -0.0008  (-0.4%)
+
+B. WIND PHYSICS  (centroid displacement along the wind, km; tiles with >= 2.0 m/s)
+  actual new cells         mean +0.931  median +0.701  downwind in 58.1% of 1336 tiles
+  model, real wind         mean +0.195  median +0.125  downwind in 53.6% of 1924 tiles
+  model, wind reversed     mean -0.093  median -0.121  downwind in 46.6% of 1924 tiles
+
+C. REACH  (distance of new cells from the current fire, km)
+  actual, all seasons    n= 18182  adjacent  50.0%  within 3 km  70.1%  90th pct   9.2 km
+  model, all seasons     n= 27236  adjacent  88.6%  within 3 km  98.1%  90th pct   2.0 km
+  actual, 2020           n=  7564  adjacent  36.0%  within 3 km  55.1%  90th pct  10.0 km
+  model, 2020            n=  2001  adjacent  99.6%  within 3 km 100.0%  90th pct   1.0 km
+
+written out/self_audit_fixaug.json
