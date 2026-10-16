@@ -34,7 +34,9 @@ ALIGN = False   # set by --align
 
 
 def main(*args):
-    """--align adds the physics channels; --tag=NAME namespaces outputs.
+    """--align adds the physics channels; --hist adds the season-to-date burned
+    mask as an input and selects on STRICT new-cell F1; --tag=NAME namespaces
+    outputs.
 
     The tag matters more than it looks: without distinct names a second run
     would append into the first run's JSON and OVERWRITE its checkpoints, and
@@ -42,12 +44,15 @@ def main(*args):
     """
     global OUT
     args = list(args)
-    align, tag = False, ""
+    align, hist, tag = False, False, ""
     while args and args[0].startswith("--"):
         a = args.pop(0)
         if a == "--align":
             align = True
             tag = tag or "align"
+        elif a == "--hist":
+            hist = True
+            tag = tag or "hist"
         elif a.startswith("--tag="):
             tag = a.split("=", 1)[1]
         else:
@@ -61,7 +66,7 @@ def main(*args):
     years = sorted({int(os.path.basename(t)[:4]) for t in tiles})
     dev = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     print(f"{len(tiles):,} tiles | {summarise(tiles)}\ndevice {dev}\n"
-          f"align={align}  tag={tag or '(none)'}  -> {OUT}\n"
+          f"align={align}  hist={hist}  tag={tag or '(none)'}  -> {OUT}\n"
           f"seeds {seeds} x {len(years)} folds = {len(seeds)*len(years)} runs\n", flush=True)
 
     rows = json.load(open(OUT)) if os.path.exists(OUT) else []
@@ -74,7 +79,8 @@ def main(*args):
                 continue
             t0 = time.time()
             ck = f"_seed{seed}" + (f"_{tag}" if tag else "")
-            r = run_fold(ty, tiles, dev, tag=ck, seed=seed, align=align)
+            r = run_fold(ty, tiles, dev, tag=ck, seed=seed, align=align, hist=hist,
+                         select="strict" if hist else "new")
             if not r:
                 continue
             r["seed"] = seed
@@ -82,7 +88,8 @@ def main(*args):
             rows.append(r)
             json.dump(rows, open(OUT, "w"), indent=1)      # checkpoint after every fold
             print(f"  [seed {seed} / test {ty}] new-cell F1 {r['model_new'][2]:.4f}"
-                  f"  vs dil1 {r['dil1_new'][2]:.4f}  ({r['minutes']} min)\n", flush=True)
+                  f"  vs dil1 {r['dil1_new'][2]:.4f}  | strict {r['model_strict'][2]:.4f}"
+                  f" vs {r['dil1_strict'][2]:.4f}  ({r['minutes']} min)\n", flush=True)
 
     report(rows, years)
 

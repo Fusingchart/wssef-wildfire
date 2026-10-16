@@ -22,6 +22,7 @@ import torch
 from torch.utils.data import Dataset
 
 TILE_DIR = "data/spread_tiles"
+HIST_DIR = "data/spread_hist"   # season-to-date burned masks, build_burn_history.py
 PREV_FIRE_CH = 10          # channel index of the previous fire mask
 N_CH = 17                  # channels stored on disk
 
@@ -32,6 +33,34 @@ N_CH = 17                  # channels stored on disk
 
 # Channels that are already 0/1 or bounded and should not be standardised.
 NO_NORM = {PREV_FIRE_CH, 15, 16}      # fire mask, aspect sin, aspect cos
+
+
+def hist_path(tile: str) -> str:
+    return os.path.join(HIST_DIR, os.path.basename(tile))
+
+
+def load_burned(tile: str, prev: np.ndarray) -> np.ndarray:
+    """Season-to-date burned mask for a tile; falls back to the 12 h mask."""
+    p = hist_path(tile)
+    return np.load(p)["burned"].astype(np.float32) if os.path.exists(p) else \
+        (prev > 0.5).astype(np.float32)
+
+
+def build_input(f: str, align: bool = False, hist: bool = False):
+    """Raw input stack for one tile, plus its burned mask.
+
+    hist=True appends the burned mask as the LAST channel (17, or 19 with
+    alignment). It is 0/1 and is left unnormalised, like the 12 h mask.
+    """
+    d = np.load(f)
+    raw = d["x"].astype(np.float32)
+    burned = load_burned(f, raw[PREV_FIRE_CH])
+    if align:
+        from alignment import with_alignment
+        raw = with_alignment(raw)        # from RAW values, before norm
+    if hist:
+        raw = np.concatenate([raw, burned[None]], axis=0)
+    return raw, d["y"], burned
 
 
 def tile_year(path: str) -> int:
@@ -57,35 +86,36 @@ def year_split(tiles: list[str], test_year: int, val_year: int | None = None):
 
 
 def compute_norm(train_tiles: list[str], max_tiles: int = 800,
-                 align: bool = False) -> dict:
+                 align: bool = False, hist: bool = False) -> dict:
     """Per-channel mean/std from the TRAINING fold only."""
-    from alignment import n_channels, with_alignment
+    from alignment import n_channels
     rng = np.random.default_rng(0)
     sel = train_tiles if len(train_tiles) <= max_tiles else \
         list(rng.choice(train_tiles, max_tiles, replace=False))
-    nc = n_channels(align)
+    nc = n_channels(align) + int(hist)
     s = np.zeros(nc); ss = np.zeros(nc); n = 0
     for f in sel:
-        x = np.load(f)["x"].astype(np.float32)
-        if align:
-            x = with_alignment(x)
-        x = x.astype(np.float64)
+        x = build_input(f, align, hist)[0].astype(np.float64)
         s += x.sum(axis=(1, 2))
         ss += (x ** 2).sum(axis=(1, 2))
         n += x.shape[1] * x.shape[2]
     mean = s / n
     var = np.maximum(ss / n - mean ** 2, 1e-8)
     std = np.sqrt(var)
-    for c in NO_NORM:
+    for c in NO_NORM | ({nc - 1} if hist else set()):
         mean[c], std[c] = 0.0, 1.0
     return dict(mean=mean.astype(np.float32), std=std.astype(np.float32))
 
 
 class SpreadTiles(Dataset):
+    """Yields (x, y, burned). `burned` is the season-to-date mask, used to score
+    strictly-new cells; it is fed to the model only when hist=True."""
+
     def __init__(self, files: list[str], norm: dict, augment: bool = False,
-                 align: bool = False):
+                 align: bool = False, hist: bool = False):
         self.files = files
         self.align = align
+        self.hist = hist
         self.mean = torch.from_numpy(norm["mean"]).view(-1, 1, 1)
         self.std = torch.from_numpy(norm["std"]).view(-1, 1, 1)
         self.augment = augment
@@ -94,13 +124,10 @@ class SpreadTiles(Dataset):
         return len(self.files)
 
     def __getitem__(self, i):
-        d = np.load(self.files[i])
-        raw = d["x"].astype(np.float32)
-        if self.align:
-            from alignment import with_alignment
-            raw = with_alignment(raw)        # from RAW values, before norm
+        raw, y, burned = build_input(self.files[i], self.align, self.hist)
         x = torch.from_numpy(raw)
-        y = torch.from_numpy(d["y"].astype(np.float32))[None]
+        y = torch.from_numpy(y.astype(np.float32))[None]
+        b = torch.from_numpy(burned)[None]
 
         if self.augment:
             # Flips are applied to RAW values, BEFORE normalisation.
@@ -118,15 +145,17 @@ class SpreadTiles(Dataset):
             # two cancel in the projection. Verified in test_alignment.py.
             if torch.rand(1).item() < 0.5:
                 x = torch.flip(x, dims=[2]); y = torch.flip(y, dims=[2])
+                b = torch.flip(b, dims=[2])
                 x[2] = -x[2]      # u10 (east-west wind)
                 x[15] = -x[15]    # aspect sin (east-west component)
             if torch.rand(1).item() < 0.5:
                 x = torch.flip(x, dims=[1]); y = torch.flip(y, dims=[1])
+                b = torch.flip(b, dims=[1])
                 x[3] = -x[3]      # v10 (north-south wind)
                 x[16] = -x[16]    # aspect cos (north-south component)
 
         x = (x - self.mean) / self.std
-        return x, y
+        return x, y, b
 
 
 def persistence_from_batch(x: torch.Tensor, norm: dict) -> torch.Tensor:

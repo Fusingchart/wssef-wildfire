@@ -24,15 +24,24 @@ from spread_data import (PREV_FIRE_CH, SpreadTiles, compute_norm, list_tiles,
 from spread_model import SpreadLoss, SpreadUNet
 
 
-def counts(pred_b, targ_b, prev_b):
-    """TP/FP/FN over all cells, and restricted to newly ignited cells."""
+def counts(pred_b, targ_b, prev_b, burned_b=None):
+    """TP/FP/FN over all cells, over cells new relative to the 12 h mask, and
+    (if burned_b is given) over STRICTLY new cells -- never detected earlier in
+    the season. The 12 h definition counts re-detections of cells that burned
+    before the input window as spread; see build_burn_history.py."""
     p, t, pr = pred_b.bool(), targ_b.bool(), prev_b.bool()
     allc = dict(tp=(p & t).sum().item(), fp=(p & ~t).sum().item(),
                 fn=(~p & t).sum().item())
-    new = t & ~pr                       # cells that ignite this step
-    newc = dict(tp=(p & new).sum().item(), fp=(p & ~t & ~pr).sum().item(),
-                fn=(~p & new).sum().item())
-    return allc, newc
+
+    def restricted(old):
+        new = t & ~old
+        return dict(tp=(p & new).sum().item(), fp=(p & ~t & ~old).sum().item(),
+                    fn=(~p & new).sum().item())
+
+    out = (allc, restricted(pr))
+    if burned_b is not None:
+        out += (restricted(burned_b.bool()),)
+    return out
 
 
 def prf(c):
@@ -45,8 +54,12 @@ def dilate(t, k):
     return (F.max_pool2d(t, 2 * k + 1, stride=1, padding=k) > 0.5).float()
 
 
+THRESHOLDS = (0.1, 0.3, 0.5, 0.7)
+KEYS = ("all", "new", "strict")
+
+
 @torch.no_grad()
-def evaluate(model, loader, dev, thresholds=(0.1, 0.3, 0.5, 0.7), fixed_thr=None):
+def evaluate(model, loader, dev, thresholds=THRESHOLDS, fixed_thr=None, select="new"):
     """Score the model and three baselines.
 
     Plain persistence scores exactly 0 on newly-ignited cells by construction --
@@ -56,34 +69,36 @@ def evaluate(model, loader, dev, thresholds=(0.1, 0.3, 0.5, 0.7), fixed_thr=None
     by one or two cells, i.e. "fire spreads to its neighbours".
     """
     model.eval()
-    acc = {th: (dict(tp=0, fp=0, fn=0), dict(tp=0, fp=0, fn=0)) for th in thresholds}
-    base = {n: (dict(tp=0, fp=0, fn=0), dict(tp=0, fp=0, fn=0))
-            for n in ("pers", "dil1", "dil2")}
-    for x, y in loader:
-        x, y = x.to(dev), y.to(dev)
+    zero = lambda: tuple(dict(tp=0, fp=0, fn=0) for _ in KEYS)
+    acc = {th: zero() for th in thresholds}
+    base = {n: zero() for n in ("pers", "dil1", "dil2")}
+
+    def add(into, got):
+        for slot, c in zip(into, got):
+            for k in c:
+                slot[k] += c[k]
+
+    for x, y, b in loader:
+        x, y, b = x.to(dev), y.to(dev), b.to(dev)
         prev = (x[:, PREV_FIRE_CH:PREV_FIRE_CH + 1] > 0.5).float()
         prob = torch.sigmoid(model(x))
         for th in thresholds:
-            a, n = counts((prob >= th).float(), y, prev)
-            for k in a:
-                acc[th][0][k] += a[k]; acc[th][1][k] += n[k]
+            add(acc[th], counts((prob >= th).float(), y, prev, b))
         for nm, pred in (("pers", prev), ("dil1", dilate(prev, 1)), ("dil2", dilate(prev, 2))):
-            a, n = counts(pred, y, prev)
-            for k in a:
-                base[nm][0][k] += a[k]; base[nm][1][k] += n[k]
+            add(base[nm], counts(pred, y, prev, b))
+    si = KEYS.index(select)
     best = fixed_thr if fixed_thr is not None else \
-        max(thresholds, key=lambda th: prf(acc[th][1])[2])   # select on NEW-cell F1
+        max(thresholds, key=lambda th: prf(acc[th][si])[2])   # select on chosen new-cell F1
     # NOTE: when this is called on the TEST loader, `best` is chosen on test
     # data -- threshold tuning on the reported set. run_fold now passes an
     # externally chosen threshold via `fixed_thr` for test scoring. See
     # docs/AUDIT.md finding 1.
-    return dict(
-        best_thr=best,
-        model_all=prf(acc[best][0]), model_new=prf(acc[best][1]),
-        pers_all=prf(base["pers"][0]), pers_new=prf(base["pers"][1]),
-        dil1_all=prf(base["dil1"][0]), dil1_new=prf(base["dil1"][1]),
-        dil2_all=prf(base["dil2"][0]), dil2_new=prf(base["dil2"][1]),
-        by_thr={th: prf(acc[th][1])[2] for th in thresholds})
+    res = dict(best_thr=best, by_thr={th: prf(acc[th][si])[2] for th in thresholds})
+    for i, k in enumerate(KEYS):
+        res[f"model_{k}"] = prf(acc[best][i])
+        for nm in base:
+            res[f"{nm}_{k}"] = prf(base[nm][i])
+    return res
 
 
 def wind_weights(train_f, wmax):
@@ -103,7 +118,7 @@ def wind_weights(train_f, wmax):
 
 
 def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/folds",
-             wind_wmax=1.0, tag="", seed=0, align=False):
+             wind_wmax=1.0, tag="", seed=0, align=False, hist=False, select="new"):
     # Seed everything that touches model init, shuffling, and augmentation.
     # Results reported before 17 Aug 2026 were run WITHOUT this and are
     # therefore single-draw and not exactly reproducible.
@@ -112,7 +127,7 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
     train_f, val_f, test_f, val_year = year_split(tiles, test_year)
     if not train_f or not test_f:
         print(f"  {test_year}: insufficient data"); return None
-    norm = compute_norm(train_f, align=align)
+    norm = compute_norm(train_f, align=align, hist=hist)
 
     sampler = None
     if wind_wmax > 1.0:
@@ -124,14 +139,14 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
             print(f"    wind sampling: lo={lo:.1f} hi={hi:.1f} m/s, "
                   f"wmax={wind_wmax}, {nhi} tiles >10 m/s in train", flush=True)
 
-    dl = lambda fs, sh, aug: DataLoader(SpreadTiles(fs, norm, augment=aug, align=align),
+    dl = lambda fs, sh, aug: DataLoader(SpreadTiles(fs, norm, augment=aug, align=align, hist=hist),
                                         batch_size=bs, shuffle=sh, num_workers=0)
-    tr = DataLoader(SpreadTiles(train_f, norm, augment=True, align=align), batch_size=bs,
+    tr = DataLoader(SpreadTiles(train_f, norm, augment=True, align=align, hist=hist), batch_size=bs,
                     sampler=sampler, shuffle=(sampler is None), num_workers=0)
     va, te = dl(val_f, False, False), dl(test_f, False, False)
 
     from alignment import n_channels
-    model = SpreadUNet(in_ch=n_channels(align)).to(dev)
+    model = SpreadUNet(in_ch=n_channels(align) + int(hist)).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs)
     crit = SpreadLoss()
@@ -140,7 +155,7 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
     for ep in range(epochs):
         model.train()
         tot = 0.0
-        for x, y in tr:
+        for x, y, _ in tr:
             x, y = x.to(dev), y.to(dev)
             opt.zero_grad()
             loss = crit(model(x), y)
@@ -149,8 +164,8 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
             opt.step()
             tot += loss.item()
         sched.step()
-        v = evaluate(model, va, dev)
-        score = v["model_new"][2]          # select on NEW-cell F1, not overall
+        v = evaluate(model, va, dev, select=select)
+        score = v[f"model_{select}"][2]    # select on new-cell F1, not overall
         if score > best_val:
             best_val, patience = score, 0
             best_state = {k: v_.detach().cpu().clone() for k, v_ in model.state_dict().items()}
@@ -164,8 +179,8 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
 
     model.load_state_dict(best_state)
     # Choose the operating threshold on VALIDATION, then apply it to test.
-    vres = evaluate(model, va, dev)
-    res = evaluate(model, te, dev, fixed_thr=vres["best_thr"])
+    vres = evaluate(model, va, dev, select=select)
+    res = evaluate(model, te, dev, fixed_thr=vres["best_thr"], select=select)
     os.makedirs(out_dir, exist_ok=True)
     torch.save(best_state, f"{out_dir}/spread_test{test_year}{tag}.pt")
 
@@ -174,15 +189,15 @@ def run_fold(test_year, tiles, dev, epochs=25, bs=16, lr=3e-4, out_dir="out/fold
     for lbl, k in (("model all", "model_all"), ("persist all", "pers_all"),
                    ("dilate1 all", "dil1_all"),
                    ("model NEW", "model_new"), ("persist NEW", "pers_new"),
-                   ("dilate1 NEW", "dil1_new"), ("dilate2 NEW", "dil2_new")):
+                   ("dilate1 NEW", "dil1_new"), ("dilate2 NEW", "dil2_new"),
+                   ("model STRICT", "model_strict"), ("dilate1 STR", "dil1_strict")):
         p, r, f = res[k]
         print(f"    {lbl:<12}{p:>11.4f}{r:>9.4f}{f:>9.4f}")
     return dict(test_year=test_year, val_year=val_year,
                 n_train=len(train_f), n_test=len(test_f),
-                **{k: list(res[k]) for k in
-                   ("model_all", "model_new", "pers_all", "pers_new",
-                    "dil1_all", "dil1_new", "dil2_all", "dil2_new")},
-                best_thr=res["best_thr"])
+                **{f"{m}_{k}": list(res[f"{m}_{k}"])
+                   for m in ("model", "pers", "dil1", "dil2") for k in KEYS},
+                best_thr=res["best_thr"], select=select, hist=hist)
 
 
 def main(*args):

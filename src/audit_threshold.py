@@ -14,7 +14,7 @@ THRS = (0.1, 0.3, 0.5, 0.7)
 def tally(model, loader, dev):
     acc = {th: (dict(tp=0,fp=0,fn=0), dict(tp=0,fp=0,fn=0)) for th in THRS}
     base = {n: (dict(tp=0,fp=0,fn=0), dict(tp=0,fp=0,fn=0)) for n in ("pers","dil1","dil2")}
-    for x, y in loader:
+    for x, y, *_ in loader:
         x, y = x.to(dev), y.to(dev)
         prev = (x[:, PREV_FIRE_CH:PREV_FIRE_CH+1] > 0.5).float()
         prob = torch.sigmoid(model(x))
