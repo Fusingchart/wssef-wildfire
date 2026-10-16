@@ -1,0 +1,413 @@
+3,028 tiles | 2018:464  2019:77  2020:329  2021:708  2022:578  2023:211  2024:185  2025:476
+device mps
+seeds [0, 1, 2] x 8 folds = 24 runs
+
+    ep  0  loss 0.6108  val new-F1 0.2276  (best 0.2276)
+    ep  5  loss 0.3741  val new-F1 0.2515  (best 0.2619)
+    ep 10  loss 0.3508  val new-F1 0.2560  (best 0.2673)
+    early stop at epoch 14
+  === test 2018 (val 2025) ===
+                  precision   recall       F1
+    model all        0.3018   0.6842   0.4189
+    persist all      0.4324   0.5169   0.4709
+    dilate1 all      0.2031   0.8112   0.3249
+    model NEW        0.1584   0.3557   0.2192
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1052   0.6093   0.1794
+    dilate2 NEW      0.0620   0.7695   0.1148
+  [seed 0 / test 2018] new-cell F1 0.2192  vs dil1 0.1794  (3.3 min)
+
+    ep  0  loss 0.5649  val new-F1 0.2033  (best 0.2033)
+    ep  5  loss 0.3680  val new-F1 0.2301  (best 0.2301)
+    ep 10  loss 0.3452  val new-F1 0.2221  (best 0.2315)
+    ep 15  loss 0.3338  val new-F1 0.2335  (best 0.2335)
+    ep 20  loss 0.3255  val new-F1 0.2230  (best 0.2335)
+    early stop at epoch 23
+  === test 2019 (val 2018) ===
+                  precision   recall       F1
+    model all        0.3799   0.6200   0.4712
+    persist all      0.4635   0.4919   0.4773
+    dilate1 all      0.2249   0.7513   0.3461
+    model NEW        0.2218   0.2542   0.2369
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1138   0.5106   0.1861
+    dilate2 NEW      0.0616   0.6271   0.1121
+  [seed 0 / test 2019] new-cell F1 0.2369  vs dil1 0.1861  (6.1 min)
+
+    ep  0  loss 0.5181  val new-F1 0.2676  (best 0.2676)
+    ep  5  loss 0.3396  val new-F1 0.2260  (best 0.2833)
+    ep 10  loss 0.3287  val new-F1 0.2218  (best 0.2833)
+    early stop at epoch 10
+  === test 2020 (val 2019) ===
+                  precision   recall       F1
+    model all        0.2869   0.3045   0.2954
+    persist all      0.2676   0.3641   0.3085
+    dilate1 all      0.1631   0.6208   0.2584
+    model NEW        0.1951   0.0591   0.0908
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1050   0.4037   0.1667
+    dilate2 NEW      0.0702   0.5429   0.1243
+  [seed 0 / test 2020] new-cell F1 0.0908  vs dil1 0.1667  (2.9 min)
+
+    ep  0  loss 0.5154  val new-F1 0.1279  (best 0.1279)
+    ep  5  loss 0.3302  val new-F1 0.1501  (best 0.1501)
+    ep 10  loss 0.3160  val new-F1 0.1668  (best 0.1722)
+    ep 15  loss 0.3072  val new-F1 0.1742  (best 0.1770)
+    early stop at epoch 19
+  === test 2021 (val 2020) ===
+                  precision   recall       F1
+    model all        0.3040   0.7910   0.4392
+    persist all      0.5451   0.5630   0.5539
+    dilate1 all      0.2411   0.8413   0.3748
+    model NEW        0.1454   0.5223   0.2274
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1133   0.6368   0.1923
+    dilate2 NEW      0.0648   0.7842   0.1197
+  [seed 0 / test 2021] new-cell F1 0.2274  vs dil1 0.1923  (4.2 min)
+
+    ep  0  loss 0.5933  val new-F1 0.1975  (best 0.1975)
+    ep  5  loss 0.3694  val new-F1 0.2764  (best 0.2764)
+    ep 10  loss 0.3455  val new-F1 0.2676  (best 0.2768)
+    ep 15  loss 0.3305  val new-F1 0.2759  (best 0.2795)
+    ep 20  loss 0.3191  val new-F1 0.2752  (best 0.2795)
+    early stop at epoch 22
+  === test 2022 (val 2021) ===
+                  precision   recall       F1
+    model all        0.4405   0.6100   0.5116
+    persist all      0.5257   0.5103   0.5179
+    dilate1 all      0.2111   0.8164   0.3354
+    model NEW        0.2438   0.2151   0.2286
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1057   0.6250   0.1807
+    dilate2 NEW      0.0550   0.7560   0.1025
+  [seed 0 / test 2022] new-cell F1 0.2286  vs dil1 0.1807  (4.3 min)
+
+    ep  0  loss 0.5878  val new-F1 0.1997  (best 0.1997)
+    ep  5  loss 0.3789  val new-F1 0.2454  (best 0.2454)
+    ep 10  loss 0.3567  val new-F1 0.2532  (best 0.2532)
+    ep 15  loss 0.3435  val new-F1 0.2547  (best 0.2547)
+    ep 20  loss 0.3374  val new-F1 0.2489  (best 0.2547)
+    early stop at epoch 23
+  === test 2023 (val 2022) ===
+                  precision   recall       F1
+    model all        0.3560   0.7142   0.4752
+    persist all      0.4820   0.5282   0.5040
+    dilate1 all      0.2098   0.8360   0.3354
+    model NEW        0.2059   0.4002   0.2719
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1065   0.6523   0.1832
+    dilate2 NEW      0.0539   0.7897   0.1009
+  [seed 0 / test 2023] new-cell F1 0.2719  vs dil1 0.1832  (5.4 min)
+
+    ep  0  loss 0.5665  val new-F1 0.2125  (best 0.2125)
+    ep  5  loss 0.3691  val new-F1 0.2607  (best 0.2609)
+    ep 10  loss 0.3517  val new-F1 0.2692  (best 0.2803)
+    ep 15  loss 0.3408  val new-F1 0.2593  (best 0.2820)
+    early stop at epoch 19
+  === test 2024 (val 2023) ===
+                  precision   recall       F1
+    model all        0.4794   0.6885   0.5652
+    persist all      0.5700   0.5884   0.5790
+    dilate1 all      0.2146   0.8664   0.3440
+    model NEW        0.2466   0.2503   0.2484
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.0925   0.6755   0.1628
+    dilate2 NEW      0.0466   0.8140   0.0882
+  [seed 0 / test 2024] new-cell F1 0.2484  vs dil1 0.1628  (4.9 min)
+
+    ep  0  loss 0.5877  val new-F1 0.2070  (best 0.2070)
+    ep  5  loss 0.3761  val new-F1 0.2480  (best 0.2569)
+    ep 10  loss 0.3539  val new-F1 0.2591  (best 0.2591)
+    ep 15  loss 0.3405  val new-F1 0.2337  (best 0.2591)
+    ep 20  loss 0.3320  val new-F1 0.2540  (best 0.2681)
+    ep 24  loss 0.3297  val new-F1 0.2487  (best 0.2681)
+    early stop at epoch 24
+  === test 2025 (val 2024) ===
+                  precision   recall       F1
+    model all        0.4357   0.6928   0.5349
+    persist all      0.5625   0.5778   0.5700
+    dilate1 all      0.2445   0.8462   0.3794
+    model NEW        0.2065   0.2839   0.2390
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1103   0.6357   0.1880
+    dilate2 NEW      0.0599   0.7620   0.1110
+  [seed 0 / test 2025] new-cell F1 0.2390  vs dil1 0.1880  (5.6 min)
+
+    ep  0  loss 0.6260  val new-F1 0.2329  (best 0.2329)
+    ep  5  loss 0.3760  val new-F1 0.2297  (best 0.2652)
+    ep 10  loss 0.3528  val new-F1 0.2448  (best 0.2652)
+    early stop at epoch 10
+  === test 2018 (val 2025) ===
+                  precision   recall       F1
+    model all        0.3160   0.6452   0.4242
+    persist all      0.4324   0.5169   0.4709
+    dilate1 all      0.2031   0.8112   0.3249
+    model NEW        0.1627   0.3074   0.2128
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1052   0.6093   0.1794
+    dilate2 NEW      0.0620   0.7695   0.1148
+  [seed 1 / test 2018] new-cell F1 0.2128  vs dil1 0.1794  (2.4 min)
+
+    ep  0  loss 0.5882  val new-F1 0.2010  (best 0.2010)
+    ep  5  loss 0.3711  val new-F1 0.2095  (best 0.2215)
+    ep 10  loss 0.3452  val new-F1 0.2155  (best 0.2232)
+    ep 15  loss 0.3353  val new-F1 0.2211  (best 0.2273)
+    ep 20  loss 0.3260  val new-F1 0.2205  (best 0.2364)
+    ep 24  loss 0.3244  val new-F1 0.2257  (best 0.2364)
+  === test 2019 (val 2018) ===
+                  precision   recall       F1
+    model all        0.3636   0.6372   0.4630
+    persist all      0.4635   0.4919   0.4773
+    dilate1 all      0.2249   0.7513   0.3461
+    model NEW        0.2087   0.2860   0.2413
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1138   0.5106   0.1861
+    dilate2 NEW      0.0616   0.6271   0.1121
+  [seed 1 / test 2019] new-cell F1 0.2413  vs dil1 0.1861  (6.1 min)
+
+    ep  0  loss 0.5284  val new-F1 0.2301  (best 0.2301)
+    ep  5  loss 0.3415  val new-F1 0.2515  (best 0.2690)
+    ep 10  loss 0.3286  val new-F1 0.2241  (best 0.2690)
+    early stop at epoch 12
+  === test 2020 (val 2019) ===
+                  precision   recall       F1
+    model all        0.2389   0.4365   0.3088
+    persist all      0.2676   0.3641   0.3085
+    dilate1 all      0.1631   0.6208   0.2584
+    model NEW        0.1580   0.1344   0.1453
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1050   0.4037   0.1667
+    dilate2 NEW      0.0702   0.5429   0.1243
+  [seed 1 / test 2020] new-cell F1 0.1453  vs dil1 0.1667  (3.2 min)
+
+    ep  0  loss 0.5395  val new-F1 0.1334  (best 0.1334)
+    ep  5  loss 0.3320  val new-F1 0.1653  (best 0.1653)
+    ep 10  loss 0.3196  val new-F1 0.1664  (best 0.1830)
+    early stop at epoch 14
+  === test 2021 (val 2020) ===
+                  precision   recall       F1
+    model all        0.3508   0.7636   0.4808
+    persist all      0.5451   0.5630   0.5539
+    dilate1 all      0.2411   0.8413   0.3748
+    model NEW        0.1755   0.4604   0.2541
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1133   0.6368   0.1923
+    dilate2 NEW      0.0648   0.7842   0.1197
+  [seed 1 / test 2021] new-cell F1 0.2541  vs dil1 0.1923  (2.9 min)
+
+    ep  0  loss 0.6299  val new-F1 0.1962  (best 0.1962)
+    ep  5  loss 0.3733  val new-F1 0.2760  (best 0.2760)
+    ep 10  loss 0.3417  val new-F1 0.2683  (best 0.2818)
+    ep 15  loss 0.3321  val new-F1 0.2645  (best 0.2838)
+    ep 20  loss 0.3205  val new-F1 0.2713  (best 0.2838)
+    early stop at epoch 22
+  === test 2022 (val 2021) ===
+                  precision   recall       F1
+    model all        0.4379   0.6211   0.5137
+    persist all      0.5257   0.5103   0.5179
+    dilate1 all      0.2111   0.8164   0.3354
+    model NEW        0.2496   0.2346   0.2419
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1057   0.6250   0.1807
+    dilate2 NEW      0.0550   0.7560   0.1025
+  [seed 1 / test 2022] new-cell F1 0.2419  vs dil1 0.1807  (4.3 min)
+
+    ep  0  loss 0.6204  val new-F1 0.1940  (best 0.1940)
+    ep  5  loss 0.3834  val new-F1 0.2417  (best 0.2500)
+    ep 10  loss 0.3609  val new-F1 0.2487  (best 0.2535)
+    ep 15  loss 0.3449  val new-F1 0.2541  (best 0.2619)
+    ep 20  loss 0.3357  val new-F1 0.2621  (best 0.2621)
+    ep 24  loss 0.3344  val new-F1 0.2598  (best 0.2621)
+  === test 2023 (val 2022) ===
+                  precision   recall       F1
+    model all        0.3656   0.7148   0.4838
+    persist all      0.4820   0.5282   0.5040
+    dilate1 all      0.2098   0.8360   0.3354
+    model NEW        0.2179   0.3978   0.2816
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1065   0.6523   0.1832
+    dilate2 NEW      0.0539   0.7897   0.1009
+  [seed 1 / test 2023] new-cell F1 0.2816  vs dil1 0.1832  (5.6 min)
+
+    ep  0  loss 0.5959  val new-F1 0.2101  (best 0.2101)
+    ep  5  loss 0.3733  val new-F1 0.2456  (best 0.2496)
+    ep 10  loss 0.3538  val new-F1 0.2757  (best 0.2783)
+    ep 15  loss 0.3429  val new-F1 0.2722  (best 0.2791)
+    ep 20  loss 0.3340  val new-F1 0.2705  (best 0.2791)
+    early stop at epoch 22
+  === test 2024 (val 2023) ===
+                  precision   recall       F1
+    model all        0.4483   0.7116   0.5501
+    persist all      0.5700   0.5884   0.5790
+    dilate1 all      0.2146   0.8664   0.3440
+    model NEW        0.2198   0.3007   0.2540
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.0925   0.6755   0.1628
+    dilate2 NEW      0.0466   0.8140   0.0882
+  [seed 1 / test 2024] new-cell F1 0.2540  vs dil1 0.1628  (5.8 min)
+
+    ep  0  loss 0.6225  val new-F1 0.2308  (best 0.2308)
+    ep  5  loss 0.3783  val new-F1 0.2375  (best 0.2609)
+    ep 10  loss 0.3537  val new-F1 0.2486  (best 0.2709)
+    early stop at epoch 14
+  === test 2025 (val 2024) ===
+                  precision   recall       F1
+    model all        0.4644   0.6815   0.5524
+    persist all      0.5625   0.5778   0.5700
+    dilate1 all      0.2445   0.8462   0.3794
+    model NEW        0.2391   0.2588   0.2486
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1103   0.6357   0.1880
+    dilate2 NEW      0.0599   0.7620   0.1110
+  [seed 1 / test 2025] new-cell F1 0.2486  vs dil1 0.1880  (3.5 min)
+
+    ep  0  loss 0.6197  val new-F1 0.2313  (best 0.2313)
+    ep  5  loss 0.3751  val new-F1 0.2612  (best 0.2701)
+    ep 10  loss 0.3535  val new-F1 0.2576  (best 0.2701)
+    early stop at epoch 10
+  === test 2018 (val 2025) ===
+                  precision   recall       F1
+    model all        0.3337   0.6401   0.4387
+    persist all      0.4324   0.5169   0.4709
+    dilate1 all      0.2031   0.8112   0.3249
+    model NEW        0.1791   0.2867   0.2205
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1052   0.6093   0.1794
+    dilate2 NEW      0.0620   0.7695   0.1148
+  [seed 2 / test 2018] new-cell F1 0.2205  vs dil1 0.1794  (2.4 min)
+
+    ep  0  loss 0.5905  val new-F1 0.1832  (best 0.1832)
+    ep  5  loss 0.3636  val new-F1 0.2162  (best 0.2177)
+    ep 10  loss 0.3461  val new-F1 0.2356  (best 0.2356)
+    ep 15  loss 0.3301  val new-F1 0.2302  (best 0.2356)
+    early stop at epoch 18
+  === test 2019 (val 2018) ===
+                  precision   recall       F1
+    model all        0.3603   0.6512   0.4640
+    persist all      0.4635   0.4919   0.4773
+    dilate1 all      0.2249   0.7513   0.3461
+    model NEW        0.2126   0.3136   0.2534
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1138   0.5106   0.1861
+    dilate2 NEW      0.0616   0.6271   0.1121
+  [seed 2 / test 2019] new-cell F1 0.2534  vs dil1 0.1861  (5.0 min)
+
+    ep  0  loss 0.5320  val new-F1 0.2243  (best 0.2243)
+    ep  5  loss 0.3423  val new-F1 0.2195  (best 0.2588)
+    ep 10  loss 0.3288  val new-F1 0.1754  (best 0.2588)
+    early stop at epoch 10
+  === test 2020 (val 2019) ===
+                  precision   recall       F1
+    model all        0.2729   0.3284   0.2981
+    persist all      0.2676   0.3641   0.3085
+    dilate1 all      0.1631   0.6208   0.2584
+    model NEW        0.1903   0.0693   0.1016
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1050   0.4037   0.1667
+    dilate2 NEW      0.0702   0.5429   0.1243
+  [seed 2 / test 2020] new-cell F1 0.1016  vs dil1 0.1667  (2.8 min)
+
+    ep  0  loss 0.5375  val new-F1 0.1292  (best 0.1292)
+    ep  5  loss 0.3310  val new-F1 0.1222  (best 0.1646)
+    ep 10  loss 0.3166  val new-F1 0.1649  (best 0.1700)
+    ep 15  loss 0.3070  val new-F1 0.1613  (best 0.1700)
+    early stop at epoch 16
+  === test 2021 (val 2020) ===
+                  precision   recall       F1
+    model all        0.2930   0.8022   0.4292
+    persist all      0.5451   0.5630   0.5539
+    dilate1 all      0.2411   0.8413   0.3748
+    model NEW        0.1403   0.5477   0.2234
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1133   0.6368   0.1923
+    dilate2 NEW      0.0648   0.7842   0.1197
+  [seed 2 / test 2021] new-cell F1 0.2234  vs dil1 0.1923  (3.5 min)
+
+    ep  0  loss 0.6212  val new-F1 0.1979  (best 0.1979)
+    ep  5  loss 0.3736  val new-F1 0.2616  (best 0.2658)
+    ep 10  loss 0.3437  val new-F1 0.2711  (best 0.2711)
+    ep 15  loss 0.3302  val new-F1 0.2706  (best 0.2775)
+    ep 20  loss 0.3220  val new-F1 0.2724  (best 0.2775)
+    early stop at epoch 22
+  === test 2022 (val 2021) ===
+                  precision   recall       F1
+    model all        0.4383   0.6141   0.5115
+    persist all      0.5257   0.5103   0.5179
+    dilate1 all      0.2111   0.8164   0.3354
+    model NEW        0.2421   0.2198   0.2304
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1057   0.6250   0.1807
+    dilate2 NEW      0.0550   0.7560   0.1025
+  [seed 2 / test 2022] new-cell F1 0.2304  vs dil1 0.1807  (4.6 min)
+
+    ep  0  loss 0.6100  val new-F1 0.2087  (best 0.2087)
+    ep  5  loss 0.3840  val new-F1 0.2517  (best 0.2517)
+    ep 10  loss 0.3586  val new-F1 0.2538  (best 0.2538)
+    ep 15  loss 0.3467  val new-F1 0.2443  (best 0.2538)
+    early stop at epoch 18
+  === test 2023 (val 2022) ===
+                  precision   recall       F1
+    model all        0.3240   0.7086   0.4446
+    persist all      0.4820   0.5282   0.5040
+    dilate1 all      0.2098   0.8360   0.3354
+    model NEW        0.1668   0.3871   0.2332
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1065   0.6523   0.1832
+    dilate2 NEW      0.0539   0.7897   0.1009
+  [seed 2 / test 2023] new-cell F1 0.2332  vs dil1 0.1832  (4.5 min)
+
+    ep  0  loss 0.5856  val new-F1 0.2187  (best 0.2187)
+    ep  5  loss 0.3762  val new-F1 0.2407  (best 0.2681)
+    ep 10  loss 0.3561  val new-F1 0.2581  (best 0.2723)
+    ep 15  loss 0.3420  val new-F1 0.2805  (best 0.2805)
+    ep 20  loss 0.3332  val new-F1 0.2546  (best 0.2805)
+    early stop at epoch 23
+  === test 2024 (val 2023) ===
+                  precision   recall       F1
+    model all        0.3951   0.7490   0.5173
+    persist all      0.5700   0.5884   0.5790
+    dilate1 all      0.2146   0.8664   0.3440
+    model NEW        0.1868   0.3972   0.2541
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.0925   0.6755   0.1628
+    dilate2 NEW      0.0466   0.8140   0.0882
+  [seed 2 / test 2024] new-cell F1 0.2541  vs dil1 0.1628  (6.1 min)
+
+    ep  0  loss 0.6142  val new-F1 0.2298  (best 0.2298)
+    ep  5  loss 0.3771  val new-F1 0.2365  (best 0.2499)
+    ep 10  loss 0.3537  val new-F1 0.2664  (best 0.2664)
+    ep 15  loss 0.3426  val new-F1 0.2429  (best 0.2699)
+    early stop at epoch 19
+  === test 2025 (val 2024) ===
+                  precision   recall       F1
+    model all        0.4751   0.6688   0.5556
+    persist all      0.5625   0.5778   0.5700
+    dilate1 all      0.2445   0.8462   0.3794
+    model NEW        0.2430   0.2303   0.2365
+    persist NEW      0.0000   0.0000   0.0000
+    dilate1 NEW      0.1103   0.6357   0.1880
+    dilate2 NEW      0.0599   0.7620   0.1110
+  [seed 2 / test 2025] new-cell F1 0.2365  vs dil1 0.1880  (4.5 min)
+
+
+==============================================================
+PER-FOLD, ACROSS SEEDS   (new-cell F1)
+  year       mean      sd      min      max     dil1  beats
+  2018     0.2175  0.0041   0.2128   0.2205   0.1794   3/3
+  2019     0.2439  0.0086   0.2369   0.2534   0.1861   3/3
+  2020     0.1125  0.0289   0.0908   0.1453   0.1667   0/3
+  2021     0.2350  0.0167   0.2234   0.2541   0.1923   3/3
+  2022     0.2336  0.0072   0.2286   0.2419   0.1807   3/3
+  2023     0.2622  0.0256   0.2332   0.2816   0.1832   3/3
+  2024     0.2522  0.0032   0.2484   0.2541   0.1628   3/3
+  2025     0.2414  0.0064   0.2365   0.2486   0.1880   3/3
+
+PER-SEED SUMMARY
+  seed       mean  baseline   margin   wins  wilcoxon p
+  0        0.2203    0.1799  +0.0404    7/8      0.1094
+  1        0.2349    0.1799  +0.0551    7/8      0.0156
+  2        0.2191    0.1799  +0.0392    7/8      0.1094
+
+  across seeds: mean 0.2248 (sd 0.0088, range 0.2191-0.2349)
+  margin over baseline: +0.0449 (range +0.0392 to +0.0551)
+  published single-run value was 0.2269, margin +0.0471

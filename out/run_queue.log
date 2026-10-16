@@ -1,0 +1,5 @@
+[2026-09-07 12:48:18] waiting for the in-flight sweep to finish...
+[2026-09-07 13:39:19] clear.
+[2026-09-07 13:39:19] === run 2/3: corrected augmentation, 17 channels ===
+[2026-09-07 16:22:38] run 2 exit=0
+[2026-09-07 16:22:38] === run 3/3: corrected augmentation + alignment, 19 channels ===
