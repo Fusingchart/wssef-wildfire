@@ -22,3 +22,9 @@ web/data/
 data/spread_ros/
 data/spread_arrival/
 .venv-fire/
+
+# excluded from the public repo
+data/statics/landscan-global-2024.tif
+outreach/00_contacts.md
+outreach/01_wildfire-fm_authors.md
+outreach/03_ellison_nwfsc.md
